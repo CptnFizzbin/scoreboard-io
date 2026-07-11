@@ -1,7 +1,9 @@
 import { createSelector } from "reselect"
+
+import type { Leaderboard } from "@/games/wizard/leaderboard/leaderboard"
 import {
   createLeaderboard,
-  type Leaderboard,
+
 } from "@/games/wizard/leaderboard/leaderboard"
 import type { UUID, WizardState } from "@/games/wizard/wizard.types"
 

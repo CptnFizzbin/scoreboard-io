@@ -1,15 +1,17 @@
 import { Dialog, DialogActions, DialogContent, Typography } from "@mui/material"
 import Button from "@mui/material/Button"
-import { type FC, useState } from "react"
+import type { FC } from "react"
+import { useState } from "react"
+
+import {
+  useWizardDispatch,
+  useWizardSelector,
+} from "@/games/wizard/wizard-store"
 import { endRound } from "@/games/wizard/wizard.actions"
 import {
   selectCurrentRound,
   selectTotalTricks,
 } from "@/games/wizard/wizard.selectors"
-import {
-  useWizardDispatch,
-  useWizardSelector,
-} from "@/games/wizard/wizard-store"
 
 export const EndRoundButton: FC = () => {
   const dispatch = useWizardDispatch()
@@ -36,11 +38,21 @@ export const EndRoundButton: FC = () => {
       <Dialog open={checkDialogOpen} onClose={() => setCheckDialogOpen(false)}>
         <DialogContent>
           <Typography>
-            {tricksDelta > 0 ? (
-              <>{Math.abs(tricksDelta)} extra tricks</>
-            ) : (
-              <>{Math.abs(tricksDelta)} missing tricks</>
-            )}
+            {tricksDelta > 0
+              ? (
+                  <>
+                    {Math.abs(tricksDelta)}
+                    {" "}
+                    extra tricks
+                  </>
+                )
+              : (
+                  <>
+                    {Math.abs(tricksDelta)}
+                    {" "}
+                    missing tricks
+                  </>
+                )}
           </Typography>
         </DialogContent>
         <DialogActions>

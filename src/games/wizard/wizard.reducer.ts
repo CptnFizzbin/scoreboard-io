@@ -1,4 +1,5 @@
 import { createReducer } from "@reduxjs/toolkit"
+
 import * as actions from "@/games/wizard/wizard.actions"
 import type {
   Player,

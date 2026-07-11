@@ -5,5 +5,5 @@ export const Route = createFileRoute("/")({
 })
 
 function RouteComponent() {
-  return <Navigate to={"/games/wizard"} />
+  return <Navigate to="/games/wizard" />
 }

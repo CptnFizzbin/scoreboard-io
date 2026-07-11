@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit"
 import { useDispatch, useSelector } from "react-redux"
 import { persistReducer, persistStore } from "redux-persist"
 import storage from "redux-persist/es/storage"
+
 import { wizardReducer } from "@/games/wizard/wizard.reducer"
 
 export function createWizardStore() {

@@ -1,12 +1,13 @@
 import type { FC } from "react"
+
 import { Counter } from "@/components/ui/counters/Counter"
-import { setBid } from "@/games/wizard/wizard.actions"
-import { selectPlayer } from "@/games/wizard/wizard.selectors"
-import type { UUID } from "@/games/wizard/wizard.types"
 import {
   useWizardDispatch,
   useWizardSelector,
 } from "@/games/wizard/wizard-store"
+import { setBid } from "@/games/wizard/wizard.actions"
+import { selectPlayer } from "@/games/wizard/wizard.selectors"
+import type { UUID } from "@/games/wizard/wizard.types"
 
 interface BidCounterProps {
   playerId: UUID
@@ -18,7 +19,7 @@ export const BidCounter: FC<BidCounterProps> = ({ playerId }) => {
 
   return (
     <Counter
-      label={"Bid"}
+      label="Bid"
       value={bid}
       onPlusClick={() => dispatch(setBid({ playerId, bid: bid + 1 }))}
       onMinusClick={() => dispatch(setBid({ playerId, bid: bid - 1 }))}

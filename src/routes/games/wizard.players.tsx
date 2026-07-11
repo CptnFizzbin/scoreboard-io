@@ -8,8 +8,14 @@ import Box from "@mui/material/Box"
 import Paper from "@mui/material/Paper"
 import Typography from "@mui/material/Typography"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { type FC, type KeyboardEvent, useState } from "react"
+import type { FC, KeyboardEvent } from "react"
+import { useState } from "react"
+
 import { DealerChip } from "@/games/wizard/players/dealer-chip"
+import {
+  useWizardDispatch,
+  useWizardSelector,
+} from "@/games/wizard/wizard-store"
 import {
   addPlayer,
   removePlayer,
@@ -21,10 +27,6 @@ import {
   selectPlayerIds,
 } from "@/games/wizard/wizard.selectors"
 import type { UUID } from "@/games/wizard/wizard.types"
-import {
-  useWizardDispatch,
-  useWizardSelector,
-} from "@/games/wizard/wizard-store"
 
 export const Route = createFileRoute("/games/wizard/players")({
   component: RouteComponent,
@@ -70,28 +72,30 @@ function RouteComponent() {
           </Button>
         </Box>
       </Stack>
-      {playerIds.length === 0 ? (
-        <Typography
-          sx={{ textAlign: "center", py: 2, color: "text.secondary" }}
-        >
-          No players yet. Add one to get started!
-        </Typography>
-      ) : (
-        <Stack
-          sx={{
-            gap: 1,
-            overflowX: "auto",
-          }}
-        >
-          {Array.from(playerIds).map((playerId) => (
-            <PlayerRow
-              key={playerId}
-              playerId={playerId}
-              onRemove={onRemovePlayer}
-            />
-          ))}
-        </Stack>
-      )}
+      {playerIds.length === 0
+        ? (
+            <Typography
+              sx={{ textAlign: "center", py: 2, color: "text.secondary" }}
+            >
+              No players yet. Add one to get started!
+            </Typography>
+          )
+        : (
+            <Stack
+              sx={{
+                gap: 1,
+                overflowX: "auto",
+              }}
+            >
+              {Array.from(playerIds).map((playerId) => (
+                <PlayerRow
+                  key={playerId}
+                  playerId={playerId}
+                  onRemove={onRemovePlayer}
+                />
+              ))}
+            </Stack>
+          )}
       <Stack
         direction="row"
         sx={{
@@ -133,8 +137,8 @@ const PlayerRow: FC<PlayerRowProps> = ({ playerId, onRemove }) => {
   return (
     <Stack
       component={Paper}
-      variant={"outlined"}
-      direction={"row"}
+      variant="outlined"
+      direction="row"
       sx={{
         alignItems: "center",
         justifyContent: "space-between",
@@ -142,7 +146,7 @@ const PlayerRow: FC<PlayerRowProps> = ({ playerId, onRemove }) => {
       }}
     >
       <Stack
-        direction={"row"}
+        direction="row"
         sx={{
           gap: 2,
           alignItems: "center",
@@ -151,18 +155,20 @@ const PlayerRow: FC<PlayerRowProps> = ({ playerId, onRemove }) => {
         <Typography>{player.name}</Typography>
       </Stack>
       <Stack
-        direction={"row"}
+        direction="row"
         sx={{
           alignItems: "center",
         }}
       >
-        {isDealer ? (
-          <DealerChip />
-        ) : (
-          <Button onClick={() => dispatch(setDealer({ playerId }))}>
-            Make Dealer
-          </Button>
-        )}
+        {isDealer
+          ? (
+              <DealerChip />
+            )
+          : (
+              <Button onClick={() => dispatch(setDealer({ playerId }))}>
+                Make Dealer
+              </Button>
+            )}
         <IconButton
           size="small"
           onClick={() => onRemove(playerId)}

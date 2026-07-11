@@ -3,12 +3,13 @@ import Divider from "@mui/material/Divider"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import type { FC } from "react"
+
 import { Placement } from "@/games/wizard/score/placement"
+import { useWizardSelector } from "@/games/wizard/wizard-store"
 import {
   selectLeaderboard,
   selectPlayers,
 } from "@/games/wizard/wizard.selectors"
-import { useWizardSelector } from "@/games/wizard/wizard-store"
 
 interface LeaderboardDialogProps {
   open: boolean
@@ -34,7 +35,7 @@ export const LeaderboardDialog: FC<LeaderboardDialogProps> = ({
         >
           {leaderboard.map(({ playerId, score }) => (
             <Stack
-              direction={"row"}
+              direction="row"
               key={playerId}
               sx={{
                 gap: 2,

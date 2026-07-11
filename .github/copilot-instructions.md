@@ -30,7 +30,7 @@ This is a **TanStack-based React application** for managing scoreboards and game
 **Development & Testing:**
 
 - Vitest 3.0.5 with jsdom
-- Biome 2.2.4 (linting & formatting)
+- ESLint with `@stylistic/eslint-plugin` (linting & formatting)
 - TanStack Devtools for debugging
 
 **Package Manager:** Yarn 4.12.0
@@ -125,11 +125,10 @@ Example patterns:
 
 ### 7. **Code Quality**
 
-- Use Biome for linting and formatting
+- Use ESLint (with `@stylistic/eslint-plugin`) for linting and formatting
 - Commands:
   - `yarn lint` - Check for issues
   - `yarn fix` - Auto-fix formatting and some issues
-  - `yarn check` - Run Biome checks
 
 ### 8. **Development Workflow**
 
