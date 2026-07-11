@@ -21,9 +21,11 @@ export const Placement: FC<PlacementProps> = ({ playerId, podiumOnly }) => {
 
   return (
     <Stack
-      justifyContent={"center"}
-      alignItems={"center"}
-      sx={{ color: color }}
+      sx={{
+        justifyContent: "center",
+        alignItems: "center",
+        color: color,
+      }}
     >
       {standing < 4 && <FontAwesomeSvgIcon icon={faCrown} />}
       {toOrdinal(standing)}

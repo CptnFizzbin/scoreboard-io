@@ -1,6 +1,7 @@
-import { defineConfig } from "vite"
+import { defineConfig } from "vitest/config"
 import { devtools } from "@tanstack/devtools-vite"
-import viteReact from "@vitejs/plugin-react"
+import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
+import babel from "@rolldown/plugin-babel"
 import checker from "vite-plugin-checker"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import { fileURLToPath, URL } from "node:url"
@@ -15,11 +16,8 @@ export default defineConfig({
       autoCodeSplitting: true,
       generatedRouteTree: fileURLToPath(new URL('./src/integrations/tanstack-router/route-tree.gen.ts', import.meta.url))
     }),
-    viteReact({
-      babel: {
-        plugins: ['babel-plugin-react-compiler'],
-      },
-    }),
+    viteReact(),
+    babel({ presets: [reactCompilerPreset()] }),
     checker({
       typescript: true,
       biome: true,

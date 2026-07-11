@@ -21,15 +21,22 @@ export const Counter: FC<CounterProps> = (props) => {
   const { label, value, readonly } = props
 
   return (
-    <Stack alignItems="center" justifyContent={"center"}>
+    <Stack
+      sx={{
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
       <Typography variant="body2" color="textSecondary">
         {label}
       </Typography>
       <Stack
         direction="row"
         spacing={1}
-        alignItems="center"
-        justifyContent="center"
+        sx={{
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
         {!readonly && (
           <IconButton
@@ -42,9 +49,11 @@ export const Counter: FC<CounterProps> = (props) => {
         )}
         <Typography
           variant="h5"
-          fontWeight="bold"
-          sx={{ minWidth: "40px" }}
-          textAlign={"center"}
+          sx={{
+            fontWeight: "bold",
+            textAlign: "center",
+            minWidth: "40px",
+          }}
         >
           {value}
         </Typography>

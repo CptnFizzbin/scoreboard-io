@@ -181,12 +181,16 @@ describe("wizardReducer", () => {
     })
 
     it("should set the first player as dealer when no dealer is set", () => {
+      state = { ...state, dealer: null }
+
       state = wizardReducer(state, actions.startNewGame())
       const playerIds = Object.keys(state.players)
       expect(state.dealer).toBe(playerIds[0])
     })
 
     it("should rotate dealer when starting a new game", () => {
+      state = { ...state, dealer: null }
+
       state = wizardReducer(state, actions.startNewGame())
       expect(state.dealer).toBe(aliceId)
 

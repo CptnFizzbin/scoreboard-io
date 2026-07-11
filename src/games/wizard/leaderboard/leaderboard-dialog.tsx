@@ -27,20 +27,28 @@ export const LeaderboardDialog: FC<LeaderboardDialogProps> = ({
       <DialogTitle>Leaderboard</DialogTitle>
       <Divider />
       <DialogContent>
-        <Stack gap={2}>
+        <Stack
+          sx={{
+            gap: 2,
+          }}
+        >
           {leaderboard.map(({ playerId, score }) => (
             <Stack
               direction={"row"}
               key={playerId}
-              gap={2}
-              justifyContent={"space-between"}
-              alignItems={"center"}
+              sx={{
+                gap: 2,
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
             >
               <Stack
                 direction="row"
-                gap={2}
-                alignItems={"center"}
-                sx={{ minWidth: "min(250px, 50vw)" }}
+                sx={{
+                  gap: 2,
+                  alignItems: "center",
+                  minWidth: "min(250px, 50vw)",
+                }}
               >
                 <Placement playerId={playerId} />
                 <Typography>{players[playerId].name}</Typography>
