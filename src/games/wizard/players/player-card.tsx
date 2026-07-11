@@ -4,14 +4,15 @@ import Paper from "@mui/material/Paper"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import type { FC } from "react"
+
 import { BidCounter } from "@/games/wizard/bids/bid-counter"
 import { DealerChip } from "@/games/wizard/players/dealer-chip"
 import { Placement } from "@/games/wizard/score/placement"
 import { ScoreCounter } from "@/games/wizard/score/score-counter"
 import { TricksCounter } from "@/games/wizard/tricks/tricks-counter"
+import { useWizardSelector } from "@/games/wizard/wizard-store"
 import { selectDealer, selectPlayer } from "@/games/wizard/wizard.selectors"
 import type { UUID } from "@/games/wizard/wizard.types"
-import { useWizardSelector } from "@/games/wizard/wizard-store"
 
 interface PlayerCardProps {
   playerId: UUID
@@ -29,7 +30,7 @@ export const PlayerCard: FC<PlayerCardProps> = ({ playerId }) => {
         }}
       >
         <Stack
-          direction={"row"}
+          direction="row"
           sx={{
             justifyContent: "space-between",
             padding: 1,
@@ -37,7 +38,7 @@ export const PlayerCard: FC<PlayerCardProps> = ({ playerId }) => {
           }}
         >
           <Stack
-            direction={"row"}
+            direction="row"
             sx={{
               gap: 2,
             }}
@@ -46,7 +47,7 @@ export const PlayerCard: FC<PlayerCardProps> = ({ playerId }) => {
 
             <Box>
               <Stack
-                direction={"row"}
+                direction="row"
                 sx={{
                   gap: 1,
                 }}
@@ -82,10 +83,10 @@ export const PlayerCard: FC<PlayerCardProps> = ({ playerId }) => {
             paddingTop: 0,
           }}
         >
-          <Paper component={Box} sx={{ flexGrow: 1 }} variant={"outlined"}>
+          <Paper component={Box} sx={{ flexGrow: 1 }} variant="outlined">
             <BidCounter playerId={playerId} />
           </Paper>
-          <Paper component={Box} sx={{ flexGrow: 1 }} variant={"outlined"}>
+          <Paper component={Box} sx={{ flexGrow: 1 }} variant="outlined">
             <TricksCounter playerId={playerId} />
           </Paper>
         </Stack>

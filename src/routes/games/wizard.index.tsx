@@ -4,17 +4,19 @@ import Button from "@mui/material/Button"
 import IconButton from "@mui/material/IconButton"
 import Paper from "@mui/material/Paper"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { type MouseEvent, useState } from "react"
+import type { MouseEvent } from "react"
+import { useState } from "react"
+
 import { LeaderboardButton } from "@/games/wizard/leaderboard/leaderboard-button"
 import { PlayerList } from "@/games/wizard/players/player-list"
 import { EndRoundButton } from "@/games/wizard/round/end-round-button"
+import { WizardMenu } from "@/games/wizard/wizard-menu"
+import { useWizardSelector } from "@/games/wizard/wizard-store"
 import {
   selectCurrentRound,
   selectPlayerIds,
   selectTotalBids,
 } from "@/games/wizard/wizard.selectors"
-import { WizardMenu } from "@/games/wizard/wizard-menu"
-import { useWizardSelector } from "@/games/wizard/wizard-store"
 
 export const Route = createFileRoute("/games/wizard/")({
   component: RouteComponent,
@@ -43,7 +45,7 @@ function RouteComponent() {
       }}
     >
       <Stack
-        direction={"row"}
+        direction="row"
         sx={{
           gap: 1,
           justifyContent: "flex-end",
@@ -61,32 +63,43 @@ function RouteComponent() {
           onClose={handleMenuClose}
         />
       </Stack>
-      {numPlayers < 3 ? (
-        <>
-          <Paper component={Stack} sx={{ padding: 2, alignItems: "center" }}>
-            <Typography>Not enough players to start</Typography>
-          </Paper>
-          <Button
-            variant={"contained"}
-            onClick={() => navigate({ to: "players" })}
-          >
-            Manage Players
-          </Button>
-        </>
-      ) : (
-        <>
-          <Paper component={Stack} sx={{ padding: 2, alignItems: "center" }}>
-            <Typography variant="h5">Round {round}</Typography>
-            <Typography variant="subtitle2">
-              Bidding {totalBids} for {round}
-            </Typography>
-          </Paper>
+      {numPlayers < 3
+        ? (
+            <>
+              <Paper component={Stack} sx={{ padding: 2, alignItems: "center" }}>
+                <Typography>Not enough players to start</Typography>
+              </Paper>
+              <Button
+                variant="contained"
+                onClick={() => navigate({ to: "players" })}
+              >
+                Manage Players
+              </Button>
+            </>
+          )
+        : (
+            <>
+              <Paper component={Stack} sx={{ padding: 2, alignItems: "center" }}>
+                <Typography variant="h5">
+                  Round
+                  {round}
+                </Typography>
+                <Typography variant="subtitle2">
+                  Bidding
+                  {" "}
+                  {totalBids}
+                  {" "}
+                  for
+                  {" "}
+                  {round}
+                </Typography>
+              </Paper>
 
-          <PlayerList />
+              <PlayerList />
 
-          <EndRoundButton />
-        </>
-      )}
+              <EndRoundButton />
+            </>
+          )}
     </Stack>
   )
 }

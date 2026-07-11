@@ -1,4 +1,5 @@
 import { sort } from "fast-sort"
+
 import type { UUID } from "@/games/wizard/wizard.types"
 
 export interface LeaderboardRow {
@@ -14,13 +15,13 @@ export interface Leaderboard {
 }
 
 export function createLeaderboard(
-  players: { id: UUID; score: number }[],
+  players: { id: UUID, score: number }[],
 ): Leaderboard {
   const playersByScore = sort(players).by([{ desc: (player) => player.score }])
 
   return {
     getPlacement(playerId: UUID): number {
-      const player = players.find((player) => player.id === playerId)
+      const player = players.find((p) => p.id === playerId)
       if (!player) return -1
 
       const index = playersByScore.findIndex(

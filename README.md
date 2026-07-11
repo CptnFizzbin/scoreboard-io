@@ -32,13 +32,12 @@ This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
 
 ## Linting & Formatting
 
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
+This project uses [ESLint](https://eslint.org/) (with [`@stylistic/eslint-plugin`](https://eslint.style/) for formatting) for linting and formatting. The following scripts are available:
 
 
 ```bash
 yarn run lint
-yarn run format
-yarn run check
+yarn run fix
 ```
 
 

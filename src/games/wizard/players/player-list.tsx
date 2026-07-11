@@ -1,8 +1,9 @@
 import Stack from "@mui/material/Stack"
 import type { FC } from "react"
+
 import { PlayerCard } from "@/games/wizard/players/player-card"
-import { selectPlayerIds } from "@/games/wizard/wizard.selectors"
 import { useWizardSelector } from "@/games/wizard/wizard-store"
+import { selectPlayerIds } from "@/games/wizard/wizard.selectors"
 
 export const PlayerList: FC = () => {
   const playerIds = useWizardSelector(selectPlayerIds)

@@ -1,5 +1,6 @@
 import { SvgIcon } from "@mui/material"
 import { forwardRef } from "react"
+
 import type { FontAwesomeIconData } from "@/integrations/font-awesome/font-awesome-icon-data"
 
 interface FontAwesomeSvgIconProps {
@@ -18,14 +19,16 @@ export const FontAwesomeSvgIcon = forwardRef<
 
   return (
     <SvgIcon ref={ref} viewBox={`0 0 ${width} ${height}`}>
-      {typeof svgPathData === "string" ? (
-        <path d={svgPathData} />
-      ) : (
-        svgPathData.map((d: string, i: number) => (
-          // biome-ignore lint/correctness/useJsxKeyInIterable: No unique key available for paths
-          <path style={{ opacity: i === 0 ? 0.4 : 1 }} d={d} />
-        ))
-      )}
+      {typeof svgPathData === "string"
+        ? (
+            <path d={svgPathData} />
+          )
+        : (
+            svgPathData.map((d: string, i: number) => (
+              // eslint-disable-next-line react/jsx-key -- No unique key available for paths
+              <path style={{ opacity: i === 0 ? 0.4 : 1 }} d={d} />
+            ))
+          )}
     </SvgIcon>
   )
 })

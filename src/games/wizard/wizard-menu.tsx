@@ -1,10 +1,12 @@
 import { Group as GroupIcon } from "@mui/icons-material"
 import PlayArrowIcon from "@mui/icons-material/PlayArrow"
-import { Menu, MenuItem, type MenuProps } from "@mui/material"
+import type { MenuProps } from "@mui/material"
+import { Menu, MenuItem } from "@mui/material"
 import { useNavigate } from "@tanstack/react-router"
 import type { FC } from "react"
-import { startNewGame } from "@/games/wizard/wizard.actions"
+
 import { useWizardDispatch } from "@/games/wizard/wizard-store"
+import { startNewGame } from "@/games/wizard/wizard.actions"
 
 interface WizardMenuProps extends MenuProps {
   onClose: () => void

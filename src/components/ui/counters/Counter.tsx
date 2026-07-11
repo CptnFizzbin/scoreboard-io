@@ -10,10 +10,10 @@ type CounterProps = {
   value: number
 } & (
   | {
-      readonly?: false
-      onPlusClick: () => void
-      onMinusClick: () => void
-    }
+    readonly?: false
+    onPlusClick: () => void
+    onMinusClick: () => void
+  }
   | { readonly: true }
 )
 
