@@ -36,8 +36,19 @@ function RouteComponent() {
   }
 
   return (
-    <Stack gap={2} padding={2}>
-      <Stack direction={"row"} gap={1} justifyContent={"flex-end"}>
+    <Stack
+      sx={{
+        gap: 2,
+        padding: 2,
+      }}
+    >
+      <Stack
+        direction={"row"}
+        sx={{
+          gap: 1,
+          justifyContent: "flex-end",
+        }}
+      >
         <LeaderboardButton />
 
         <IconButton size="small" onClick={handleMenuOpen}>
@@ -50,10 +61,9 @@ function RouteComponent() {
           onClose={handleMenuClose}
         />
       </Stack>
-
       {numPlayers < 3 ? (
         <>
-          <Paper component={Stack} padding={2} alignItems="center">
+          <Paper component={Stack} sx={{ padding: 2, alignItems: "center" }}>
             <Typography>Not enough players to start</Typography>
           </Paper>
           <Button
@@ -65,7 +75,7 @@ function RouteComponent() {
         </>
       ) : (
         <>
-          <Paper component={Stack} padding={2} alignItems="center">
+          <Paper component={Stack} sx={{ padding: 2, alignItems: "center" }}>
             <Typography variant="h5">Round {round}</Typography>
             <Typography variant="subtitle2">
               Bidding {totalBids} for {round}

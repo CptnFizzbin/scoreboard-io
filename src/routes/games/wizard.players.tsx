@@ -54,7 +54,12 @@ function RouteComponent() {
   }
 
   return (
-    <Stack gap={2} padding={2}>
+    <Stack
+      sx={{
+        gap: 2,
+        padding: 2,
+      }}
+    >
       <Stack>
         <Box>
           <Button
@@ -72,7 +77,12 @@ function RouteComponent() {
           No players yet. Add one to get started!
         </Typography>
       ) : (
-        <Stack gap={1} sx={{ overflowX: "auto" }}>
+        <Stack
+          sx={{
+            gap: 1,
+            overflowX: "auto",
+          }}
+        >
           {Array.from(playerIds).map((playerId) => (
             <PlayerRow
               key={playerId}
@@ -82,8 +92,12 @@ function RouteComponent() {
           ))}
         </Stack>
       )}
-
-      <Stack direction="row" gap={1}>
+      <Stack
+        direction="row"
+        sx={{
+          gap: 1,
+        }}
+      >
         <TextField
           label="Player Name"
           value={newPlayerName}
@@ -121,14 +135,27 @@ const PlayerRow: FC<PlayerRowProps> = ({ playerId, onRemove }) => {
       component={Paper}
       variant={"outlined"}
       direction={"row"}
-      alignItems={"center"}
-      justifyContent={"space-between"}
-      padding={1}
+      sx={{
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: 1,
+      }}
     >
-      <Stack direction={"row"} gap={2} alignItems={"center"}>
+      <Stack
+        direction={"row"}
+        sx={{
+          gap: 2,
+          alignItems: "center",
+        }}
+      >
         <Typography>{player.name}</Typography>
       </Stack>
-      <Stack direction={"row"} alignItems={"center"}>
+      <Stack
+        direction={"row"}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         {isDealer ? (
           <DealerChip />
         ) : (
