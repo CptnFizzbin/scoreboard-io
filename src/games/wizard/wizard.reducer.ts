@@ -12,7 +12,7 @@ const defaultState: WizardState = {
   round: 1,
   dealer: null,
   players: {},
-  history: [],
+  history: {},
 }
 
 export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
@@ -59,7 +59,7 @@ export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
 
   addCase(actions.startNewGame, (state) => {
     state.round = 1
-    state.history = []
+    state.history = {}
 
     for (const player of Object.values(state.players)) {
       player.bid = 0
