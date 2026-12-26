@@ -45,7 +45,7 @@ describe("wizardReducer", () => {
         round: 1,
         dealer: null,
         players: {},
-        history: [],
+        history: {},
       })
     })
   })
@@ -155,7 +155,7 @@ describe("wizardReducer", () => {
     it("should clear the history when starting a new game", () => {
       state = { ...state, history: [1, 2, 3, 4] as unknown as RoundHistory[] }
       state = wizardReducer(state, actions.startNewGame())
-      expect(state.history).toHaveLength(0)
+      expect(state.history).toEqual({})
     })
 
     it("should reset all player scores, bids, and tricks", () => {

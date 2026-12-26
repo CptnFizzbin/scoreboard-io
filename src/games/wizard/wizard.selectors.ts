@@ -12,12 +12,10 @@ export const selectCurrentRound = (state: WizardState) => state.round
 export const selectPlayers = (state: WizardState) => state.players
 
 export const selectPlayersArray = createSelector([selectPlayers], (players) =>
-  Object.values(players),
-)
+  Object.values(players))
 
 export const selectPlayerIds = createSelector([selectPlayers], (players) =>
-  Object.values(players).map((player) => player.id),
-)
+  Object.values(players).map((player) => player.id))
 
 export const selectPlayer = (playerId: UUID) => {
   return (state: WizardState) => state.players[playerId]
