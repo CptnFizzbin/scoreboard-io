@@ -87,6 +87,12 @@ export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
     state.phase = "play"
   })
 
+  addCase(actions.backToBidding, (state) => {
+    if (state.phase !== "play") return
+
+    state.phase = "bidding"
+  })
+
   addCase(actions.endRound, (state) => {
     // Guards against a round being scored twice
     if (state.phase === "results") return

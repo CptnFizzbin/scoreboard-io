@@ -23,5 +23,6 @@ export const setTricks = createAction<{ playerId: UUID, tricks: number }>(
 )
 
 export const endBidding = createAction("game/wizard/endBidding")
+export const backToBidding = createAction("game/wizard/backToBidding")
 export const endRound = createAction("game/wizard/endRound")
 export const nextRound = createAction("game/wizard/nextRound")

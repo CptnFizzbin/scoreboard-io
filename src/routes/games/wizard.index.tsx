@@ -9,6 +9,7 @@ import { useState } from "react"
 
 import { LeaderboardButton } from "@/games/wizard/leaderboard/leaderboard-button"
 import { PlayerList } from "@/games/wizard/players/player-list"
+import { BackToBiddingButton } from "@/games/wizard/round/back-to-bidding-button"
 import { EndBiddingButton } from "@/games/wizard/round/end-bidding-button"
 import { EndRoundButton } from "@/games/wizard/round/end-round-button"
 import { NextRoundButton } from "@/games/wizard/round/next-round-button"
@@ -107,7 +108,10 @@ function RouteComponent() {
               {phase === "play" && (
                 <>
                   <PlayerList />
-                  <EndRoundButton />
+                  <Stack direction="row" sx={{ gap: 1 }}>
+                    <BackToBiddingButton />
+                    <EndRoundButton />
+                  </Stack>
                 </>
               )}
 

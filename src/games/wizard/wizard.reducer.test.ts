@@ -334,6 +334,21 @@ describe("wizardReducer", () => {
       expect(state.phase).toBe("bidding")
     })
 
+    it("should go back from play to bidding and keep the bids", () => {
+      state = wizardReducer(state, actions.endBidding())
+      state = wizardReducer(state, actions.backToBidding())
+
+      expect(state.phase).toBe("bidding")
+      expect(state.players[aliceId].bid).toBe(1)
+    })
+
+    it("should not go back to bidding once the round is scored", () => {
+      state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.backToBidding())
+
+      expect(state.phase).toBe("results")
+    })
+
     it("should keep the round, dealer and bids while showing results", () => {
       const dealer = state.dealer
       state = wizardReducer(state, actions.endRound())
