@@ -9,11 +9,16 @@ import { useState } from "react"
 
 import { LeaderboardButton } from "@/games/wizard/leaderboard/leaderboard-button"
 import { PlayerList } from "@/games/wizard/players/player-list"
+import { BackToBiddingButton } from "@/games/wizard/round/back-to-bidding-button"
+import { EndBiddingButton } from "@/games/wizard/round/end-bidding-button"
 import { EndRoundButton } from "@/games/wizard/round/end-round-button"
+import { NextRoundButton } from "@/games/wizard/round/next-round-button"
+import { RoundResults } from "@/games/wizard/round/round-results"
 import { WizardMenu } from "@/games/wizard/wizard-menu"
 import { useWizardSelector } from "@/games/wizard/wizard-store"
 import {
   selectCurrentRound,
+  selectPhase,
   selectPlayerIds,
   selectTotalBids,
 } from "@/games/wizard/wizard.selectors"
@@ -26,6 +31,7 @@ function RouteComponent() {
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null)
   const navigate = useNavigate({ from: "/games/wizard" })
   const round = useWizardSelector(selectCurrentRound)
+  const phase = useWizardSelector(selectPhase)
   const totalBids = useWizardSelector(selectTotalBids)
   const numPlayers = useWizardSelector(selectPlayerIds).length
 
@@ -82,22 +88,39 @@ function RouteComponent() {
               <Paper component={Stack} sx={{ padding: 2, alignItems: "center" }}>
                 <Typography variant="h5">
                   Round
+                  {" "}
                   {round}
                 </Typography>
                 <Typography variant="subtitle2">
-                  Bidding
-                  {" "}
-                  {totalBids}
-                  {" "}
-                  for
-                  {" "}
-                  {round}
+                  {phase === "results"
+                    ? "Results"
+                    : `Bidding ${totalBids} for ${round}`}
                 </Typography>
               </Paper>
 
-              <PlayerList />
+              {phase === "bidding" && (
+                <>
+                  <PlayerList />
+                  <EndBiddingButton />
+                </>
+              )}
 
-              <EndRoundButton />
+              {phase === "play" && (
+                <>
+                  <PlayerList />
+                  <Stack direction="row" sx={{ gap: 1 }}>
+                    <BackToBiddingButton />
+                    <EndRoundButton />
+                  </Stack>
+                </>
+              )}
+
+              {phase === "results" && (
+                <>
+                  <RoundResults />
+                  <NextRoundButton />
+                </>
+              )}
             </>
           )}
     </Stack>

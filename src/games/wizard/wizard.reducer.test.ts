@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest"
 
 import * as actions from "@/games/wizard/wizard.actions"
 import { wizardReducer } from "@/games/wizard/wizard.reducer"
-import { selectHistoryForRound } from "@/games/wizard/wizard.selectors"
+import {
+  selectHistoryForRound,
+  selectRoundScore,
+} from "@/games/wizard/wizard.selectors"
 import type {
   RoundHistory,
   UUID,
@@ -22,6 +25,7 @@ describe("wizardReducer", () => {
 
     state = {
       round: 0,
+      phase: "bidding",
       dealer: null,
       players: {},
       history: [],
@@ -43,6 +47,7 @@ describe("wizardReducer", () => {
       const initialState = wizardReducer(undefined, { type: "unknown" })
       expect(initialState).toEqual({
         round: 1,
+        phase: "bidding",
         dealer: null,
         players: {},
         history: {},
@@ -307,12 +312,88 @@ describe("wizardReducer", () => {
     })
   })
 
+  describe("round phases", () => {
+    beforeEach(() => {
+      state = wizardReducer(state, actions.startNewGame())
+      state = wizardReducer(
+        state,
+        actions.setBid({ playerId: aliceId, bid: 1 }),
+      )
+    })
+
+    it("should move from bidding to play to results to bidding", () => {
+      expect(state.phase).toBe("bidding")
+
+      state = wizardReducer(state, actions.endBidding())
+      expect(state.phase).toBe("play")
+
+      state = wizardReducer(state, actions.endRound())
+      expect(state.phase).toBe("results")
+
+      state = wizardReducer(state, actions.nextRound())
+      expect(state.phase).toBe("bidding")
+    })
+
+    it("should go back from play to bidding and keep the bids", () => {
+      state = wizardReducer(state, actions.endBidding())
+      state = wizardReducer(state, actions.backToBidding())
+
+      expect(state.phase).toBe("bidding")
+      expect(state.players[aliceId].bid).toBe(1)
+    })
+
+    it("should not go back to bidding once the round is scored", () => {
+      state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.backToBidding())
+
+      expect(state.phase).toBe("results")
+    })
+
+    it("should keep the round, dealer and bids while showing results", () => {
+      const dealer = state.dealer
+      state = wizardReducer(state, actions.endRound())
+
+      expect(state.round).toBe(1)
+      expect(state.dealer).toBe(dealer)
+      expect(state.players[aliceId].bid).toBe(1)
+    })
+
+    it("should report the score change for the finished round", () => {
+      state = wizardReducer(state, actions.endRound())
+
+      expect(selectRoundScore(aliceId)(state)).toBe(-10)
+      expect(selectRoundScore(bobId)(state)).toBe(20)
+    })
+
+    it("should not score a round twice", () => {
+      state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.endRound())
+
+      expect(state.players[aliceId].score).toBe(-10)
+    })
+
+    it("should ignore nextRound before the round has ended", () => {
+      state = wizardReducer(state, actions.nextRound())
+
+      expect(state.round).toBe(1)
+      expect(state.players[aliceId].bid).toBe(1)
+    })
+
+    it("should return to bidding when starting a new game", () => {
+      state = wizardReducer(state, actions.endBidding())
+      state = wizardReducer(state, actions.startNewGame())
+
+      expect(state.phase).toBe("bidding")
+    })
+  })
+
   describe("endRound action", () => {
-    it("should increment the round number", () => {
+    it("should increment the round number on the next round", () => {
       state = wizardReducer(state, actions.startNewGame())
       expect(state.round).toBe(1)
 
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
       expect(state.round).toBe(2)
     })
 
@@ -320,6 +401,7 @@ describe("wizardReducer", () => {
       state = wizardReducer(state, actions.startNewGame())
 
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       expect(Object.values(state.history)).toHaveLength(1)
     })
@@ -336,6 +418,7 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: aliceId, tricks: 5 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       const history = selectHistoryForRound(1)(state)
       expect(history[aliceId].score).toBe(70) // 20 + 5 * 10
@@ -353,6 +436,7 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: aliceId, tricks: 3 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       const history = selectHistoryForRound(1)(state)
       expect(history[aliceId].score).toBe(-20) // -(5 - 3) * 10
@@ -370,6 +454,7 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: aliceId, tricks: 6 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       const history = selectHistoryForRound(1)(state)
       expect(history[aliceId].score).toBe(-40) // -(6 - 2) * 10
@@ -387,6 +472,7 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: aliceId, tricks: 3 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       const scoreAfterRound1 = state.players[aliceId].score
 
@@ -399,13 +485,14 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: aliceId, tricks: 2 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       const scoreAfterRound2 = state.players[aliceId].score
 
       expect(scoreAfterRound2).toBeGreaterThan(scoreAfterRound1)
     })
 
-    it("should reset bid and tricks to 0 after round ends", () => {
+    it("should reset bid and tricks to 0 on the next round", () => {
       state = wizardReducer(state, actions.startNewGame())
 
       state = wizardReducer(
@@ -417,16 +504,18 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: aliceId, tricks: 4 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       expect(state.players[aliceId].bid).toBe(0)
       expect(state.players[aliceId].tricks).toBe(0)
     })
 
-    it("should rotate dealer after round ends", () => {
+    it("should rotate dealer on the next round", () => {
       state = wizardReducer(state, actions.startNewGame())
 
       const dealerBeforeRound = state.dealer
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       expect(state.dealer).not.toBe(dealerBeforeRound)
     })
@@ -456,6 +545,7 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: charlieId, tricks: 1 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       expect(state.players[aliceId].score).toBe(40)
       expect(state.players[bobId].score).toBe(-20)
@@ -474,6 +564,7 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: aliceId, tricks: 1 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       state = wizardReducer(
         state,
@@ -484,6 +575,7 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: aliceId, tricks: 2 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       expect(Object.values(state.history)).toHaveLength(2)
       expect(state.history[1][aliceId].bid).toBe(1)
@@ -497,12 +589,15 @@ describe("wizardReducer", () => {
         const dealers: (UUID | null)[] = [state.dealer]
 
         state = wizardReducer(state, actions.endRound())
+        state = wizardReducer(state, actions.nextRound())
         dealers.push(state.dealer)
 
         state = wizardReducer(state, actions.endRound())
+        state = wizardReducer(state, actions.nextRound())
         dealers.push(state.dealer)
 
         state = wizardReducer(state, actions.endRound())
+        state = wizardReducer(state, actions.nextRound())
         dealers.push(state.dealer)
 
         // Should cycle back to first player
@@ -520,6 +615,7 @@ describe("wizardReducer", () => {
         expect(state.dealer).toBe(aliceId)
 
         state = wizardReducer(state, actions.endRound())
+        state = wizardReducer(state, actions.nextRound())
         expect(state.dealer).toBe(aliceId)
       })
     })
@@ -538,6 +634,7 @@ describe("wizardReducer", () => {
         )
 
         state = wizardReducer(state, actions.endRound())
+        state = wizardReducer(state, actions.nextRound())
 
         expect(state.players[aliceId].score).toBe(20)
         const history = selectHistoryForRound(1)(state)
@@ -557,6 +654,7 @@ describe("wizardReducer", () => {
         )
 
         state = wizardReducer(state, actions.endRound())
+        state = wizardReducer(state, actions.nextRound())
 
         expect(state.players[aliceId].score).toBe(1020)
         const history = selectHistoryForRound(1)(state)
@@ -575,6 +673,7 @@ describe("wizardReducer", () => {
           actions.setTricks({ playerId: aliceId, tricks: 0 }),
         )
         state = wizardReducer(state, actions.endRound())
+        state = wizardReducer(state, actions.nextRound())
 
         expect(state.players[aliceId].score).toBe(-100)
 
@@ -587,6 +686,7 @@ describe("wizardReducer", () => {
           actions.setTricks({ playerId: aliceId, tricks: 0 }),
         )
         state = wizardReducer(state, actions.endRound())
+        state = wizardReducer(state, actions.nextRound())
 
         expect(state.players[aliceId].score).toBe(-200)
       })
@@ -613,6 +713,7 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: bobId, tricks: 0 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       expect(state.round).toBe(2)
       expect(Object.values(state.history)).toHaveLength(1)
@@ -634,6 +735,7 @@ describe("wizardReducer", () => {
         actions.setTricks({ playerId: bobId, tricks: 2 }),
       )
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       expect(state.round).toBe(3)
       expect(Object.values(state.history)).toHaveLength(2)
@@ -644,6 +746,7 @@ describe("wizardReducer", () => {
     it("should handle adding and removing players between games", () => {
       state = wizardReducer(state, actions.startNewGame())
       state = wizardReducer(state, actions.endRound())
+      state = wizardReducer(state, actions.nextRound())
 
       const davidId = crypto.randomUUID()
       state = wizardReducer(

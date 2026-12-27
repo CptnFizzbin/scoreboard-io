@@ -1,7 +1,10 @@
 export type UUID = ReturnType<typeof crypto.randomUUID>
 
+export type RoundPhase = "bidding" | "play" | "results"
+
 export interface WizardState {
   round: number
+  phase: RoundPhase
   dealer: UUID | null
   players: {
     [playerId: UUID]: Player

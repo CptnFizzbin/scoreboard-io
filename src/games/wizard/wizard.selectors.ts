@@ -5,9 +5,12 @@ import {
   createLeaderboard,
 
 } from "@/games/wizard/leaderboard/leaderboard"
+import { calcRoundScore } from "@/games/wizard/score/calc-round-score"
 import type { UUID, WizardState } from "@/games/wizard/wizard.types"
 
 export const selectCurrentRound = (state: WizardState) => state.round
+
+export const selectPhase = (state: WizardState) => state.phase
 
 export const selectPlayers = (state: WizardState) => state.players
 
@@ -37,6 +40,14 @@ export const selectTotalTricks = (state: WizardState) => {
 
 export const selectHistoryForRound = (round: number) => {
   return (state: WizardState) => state.history[round]
+}
+
+// Undefined when the player has no entry for the current round
+export const selectRoundScore = (playerId: UUID) => {
+  return (state: WizardState) => {
+    const entry = state.history[state.round]?.[playerId]
+    return entry && calcRoundScore(entry.bid, entry.tricks)
+  }
 }
 
 export const selectLeaderboard = createSelector(

@@ -7,6 +7,7 @@ import {
 } from "@/games/wizard/wizard-store"
 import {
   endRound,
+  nextRound,
   setBid,
   setPlayers,
   setTricks,
@@ -42,6 +43,7 @@ describe("Wizard Store", () => {
       store.dispatch(setBid({ playerId: bobId, bid: 2 }))
       store.dispatch(setTricks({ playerId: bobId, tricks: 1 }))
       store.dispatch(endRound())
+      store.dispatch(nextRound())
 
       const state = store.getState()
       expect(state.round).toBe(2)
