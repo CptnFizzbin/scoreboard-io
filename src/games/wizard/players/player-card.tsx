@@ -89,11 +89,22 @@ export const PlayerCard: FC<PlayerCardProps> = ({ playerId }) => {
             paddingTop: 0,
           }}
         >
-          <Paper component={Box} sx={{ flexGrow: 1 }} variant="outlined">
-            {phase === "bidding"
-              ? <BidCounter playerId={playerId} />
-              : <Counter label="Bid" value={player.bid} readonly />}
-          </Paper>
+          {phase === "bidding"
+            ? (
+                <Paper component={Box} sx={{ flexGrow: 1 }} variant="outlined">
+                  <BidCounter playerId={playerId} />
+                </Paper>
+              )
+            : (
+                // 56px matches the height of the tricks counter beside it
+                <Paper
+                  component={Stack}
+                  sx={{ width: 56, height: 56, justifyContent: "center" }}
+                  variant="outlined"
+                >
+                  <Counter label="Bid" value={player.bid} readonly />
+                </Paper>
+              )}
           {phase === "play" && (
             <Paper component={Box} sx={{ flexGrow: 1 }} variant="outlined">
               <TricksCounter playerId={playerId} />
