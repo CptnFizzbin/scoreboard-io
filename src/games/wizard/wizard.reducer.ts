@@ -1,5 +1,6 @@
 import { createReducer } from "@reduxjs/toolkit"
 
+import { calcRoundScore } from "@/games/wizard/score/calc-round-score"
 import * as actions from "@/games/wizard/wizard.actions"
 import type {
   Player,
@@ -10,6 +11,7 @@ import type {
 
 const defaultState: WizardState = {
   round: 1,
+  phase: "bidding",
   dealer: null,
   players: {},
   history: {},
@@ -59,6 +61,7 @@ export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
 
   addCase(actions.startNewGame, (state) => {
     state.round = 1
+    state.phase = "bidding"
     state.history = {}
 
     for (const player of Object.values(state.players)) {
@@ -78,23 +81,40 @@ export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
     state.players[payload.playerId].tricks = payload.tricks
   })
 
+  addCase(actions.endBidding, (state) => {
+    if (state.phase !== "bidding") return
+
+    state.phase = "play"
+  })
+
   addCase(actions.endRound, (state) => {
+    // Guards against a round being scored twice
+    if (state.phase === "results") return
+
     const history: RoundHistory = {}
 
     for (const player of Object.values(state.players)) {
       const { bid, tricks } = player
-      const score = calcPlayerScore(player)
+      const score = player.score + calcRoundScore(bid, tricks)
 
       history[player.id] = { bid, tricks, score }
-
-      player.bid = 0
-      player.tricks = 0
       player.score = score
     }
 
     state.history[state.round] = history
+    state.phase = "results"
+  })
+
+  addCase(actions.nextRound, (state) => {
+    if (state.phase !== "results") return
+
+    for (const player of Object.values(state.players)) {
+      player.bid = 0
+      player.tricks = 0
+    }
 
     state.round += 1
+    state.phase = "bidding"
     state.dealer = getNextDealer(state)
   })
 })
@@ -111,17 +131,4 @@ function getNextDealer(state: WizardState): UUID | null {
   }
 
   return playerIds[nextDealerIndex]
-}
-
-function calcPlayerScore(player: Player): number {
-  const { bid, tricks } = player
-  let score = player.score
-
-  if (bid === tricks) {
-    score += 20 + bid * 10
-  } else {
-    score -= Math.abs(bid - tricks) * 10
-  }
-
-  return score
 }
