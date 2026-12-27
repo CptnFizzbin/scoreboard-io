@@ -1,6 +1,7 @@
 import AddIcon from "@mui/icons-material/Add"
 import RemoveIcon from "@mui/icons-material/Remove"
 import Button from "@mui/material/Button"
+import Divider from "@mui/material/Divider"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import type { FC, PropsWithChildren } from "react"
@@ -20,9 +21,10 @@ type CounterProps = {
 export const Counter: FC<CounterProps> = (props) => {
   const { label, value, readonly } = props
 
-  return (
+  const display = (
     <Stack
       sx={{
+        flexGrow: readonly ? 0 : 1,
         alignItems: "center",
         justifyContent: "center",
       }}
@@ -30,38 +32,39 @@ export const Counter: FC<CounterProps> = (props) => {
       <Typography variant="body2" color="textSecondary">
         {label}
       </Typography>
-      <Stack
-        direction="row"
-        spacing={1}
+      <Typography
+        variant="h5"
         sx={{
-          alignSelf: "stretch",
-          alignItems: "center",
-          paddingX: readonly ? 0 : 0.5,
-          paddingBottom: readonly ? 0 : 0.5,
+          fontWeight: "bold",
+          textAlign: "center",
+          minWidth: "40px",
         }}
       >
-        {!readonly && (
-          <CounterButton label="decrease" onClick={props.onMinusClick}>
-            <RemoveIcon />
-          </CounterButton>
-        )}
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: "bold",
-            textAlign: "center",
-            flexGrow: 1,
-            minWidth: "40px",
-          }}
-        >
-          {value}
-        </Typography>
-        {!readonly && (
-          <CounterButton label="increase" onClick={props.onPlusClick}>
-            <AddIcon />
-          </CounterButton>
-        )}
-      </Stack>
+        {value}
+      </Typography>
+    </Stack>
+  )
+
+  if (readonly) return display
+
+  return (
+    <Stack
+      direction="row"
+      sx={{
+        height: 64,
+        overflow: "hidden",
+        borderRadius: "inherit",
+      }}
+    >
+      <CounterButton label="decrease" onClick={props.onMinusClick}>
+        <RemoveIcon />
+      </CounterButton>
+      <Divider orientation="vertical" flexItem />
+      {display}
+      <Divider orientation="vertical" flexItem />
+      <CounterButton label="increase" onClick={props.onPlusClick}>
+        <AddIcon />
+      </CounterButton>
     </Stack>
   )
 }
@@ -74,10 +77,10 @@ type CounterButtonProps = PropsWithChildren<{
 const CounterButton: FC<CounterButtonProps> = ({ label, onClick, children }) => {
   return (
     <Button
-      variant="outlined"
       onClick={onClick}
       aria-label={label}
-      sx={{ width: 40, height: 40, minWidth: 40, padding: 0, flexShrink: 0 }}
+      // As wide as the counter is tall, so the button is square
+      sx={{ width: 64, minWidth: 64, padding: 0, borderRadius: 0 }}
     >
       {children}
     </Button>
