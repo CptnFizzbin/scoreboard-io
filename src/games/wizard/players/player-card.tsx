@@ -96,10 +96,10 @@ export const PlayerCard: FC<PlayerCardProps> = ({ playerId }) => {
                 </Paper>
               )
             : (
-                // 56px matches the height of the tricks counter beside it
+                // 64px matches the height of the tricks counter beside it
                 <Paper
                   component={Stack}
-                  sx={{ width: 56, height: 56, justifyContent: "center" }}
+                  sx={{ width: 64, height: 64, justifyContent: "center" }}
                   variant="outlined"
                 >
                   <Counter label="Bid" value={player.bid} readonly />
