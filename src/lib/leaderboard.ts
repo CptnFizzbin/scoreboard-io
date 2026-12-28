@@ -1,6 +1,6 @@
 import { sort } from "fast-sort"
 
-import type { UUID } from "@/games/wizard/wizard.types"
+import type { UUID } from "@/lib/uuid"
 
 export interface LeaderboardRow {
   playerId: UUID

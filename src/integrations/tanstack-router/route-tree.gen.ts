@@ -10,7 +10,10 @@
 
 import { Route as rootRouteImport } from './../../routes/__root'
 import { Route as IndexRouteImport } from './../../routes/index'
+import { Route as GamesScorecardRouteImport } from './../../routes/games/scorecard'
 import { Route as GamesWizardRouteImport } from './../../routes/games/wizard'
+import { Route as GamesScorecardIndexRouteImport } from './../../routes/games/scorecard.index'
+import { Route as GamesScorecardPlayersRouteImport } from './../../routes/games/scorecard.players'
 import { Route as GamesWizardIndexRouteImport } from './../../routes/games/wizard.index'
 import { Route as GamesWizardPlayersRouteImport } from './../../routes/games/wizard.players'
 
@@ -19,10 +22,25 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesScorecardRoute = GamesScorecardRouteImport.update({
+  id: '/games/scorecard',
+  path: '/games/scorecard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GamesWizardRoute = GamesWizardRouteImport.update({
   id: '/games/wizard',
   path: '/games/wizard',
   getParentRoute: () => rootRouteImport,
+} as any)
+const GamesScorecardIndexRoute = GamesScorecardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GamesScorecardRoute,
+} as any)
+const GamesScorecardPlayersRoute = GamesScorecardPlayersRouteImport.update({
+  id: '/players',
+  path: '/players',
+  getParentRoute: () => GamesScorecardRoute,
 } as any)
 const GamesWizardIndexRoute = GamesWizardIndexRouteImport.update({
   id: '/',
@@ -37,37 +55,61 @@ const GamesWizardPlayersRoute = GamesWizardPlayersRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/games/scorecard': typeof GamesScorecardRouteWithChildren
   '/games/wizard': typeof GamesWizardRouteWithChildren
+  '/games/scorecard/players': typeof GamesScorecardPlayersRoute
   '/games/wizard/players': typeof GamesWizardPlayersRoute
+  '/games/scorecard/': typeof GamesScorecardIndexRoute
   '/games/wizard/': typeof GamesWizardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/games/scorecard/players': typeof GamesScorecardPlayersRoute
   '/games/wizard/players': typeof GamesWizardPlayersRoute
+  '/games/scorecard': typeof GamesScorecardIndexRoute
   '/games/wizard': typeof GamesWizardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/games/scorecard': typeof GamesScorecardRouteWithChildren
   '/games/wizard': typeof GamesWizardRouteWithChildren
+  '/games/scorecard/players': typeof GamesScorecardPlayersRoute
   '/games/wizard/players': typeof GamesWizardPlayersRoute
+  '/games/scorecard/': typeof GamesScorecardIndexRoute
   '/games/wizard/': typeof GamesWizardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/games/wizard' | '/games/wizard/players' | '/games/wizard/'
+  fullPaths:
+    | '/'
+    | '/games/scorecard'
+    | '/games/wizard'
+    | '/games/scorecard/players'
+    | '/games/wizard/players'
+    | '/games/scorecard/'
+    | '/games/wizard/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/games/wizard/players' | '/games/wizard'
+  to:
+    | '/'
+    | '/games/scorecard/players'
+    | '/games/wizard/players'
+    | '/games/scorecard'
+    | '/games/wizard'
   id:
     | '__root__'
     | '/'
+    | '/games/scorecard'
     | '/games/wizard'
+    | '/games/scorecard/players'
     | '/games/wizard/players'
+    | '/games/scorecard/'
     | '/games/wizard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GamesScorecardRoute: typeof GamesScorecardRouteWithChildren
   GamesWizardRoute: typeof GamesWizardRouteWithChildren
 }
 
@@ -80,12 +122,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/scorecard': {
+      id: '/games/scorecard'
+      path: '/games/scorecard'
+      fullPath: '/games/scorecard'
+      preLoaderRoute: typeof GamesScorecardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/games/wizard': {
       id: '/games/wizard'
       path: '/games/wizard'
       fullPath: '/games/wizard'
       preLoaderRoute: typeof GamesWizardRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/games/scorecard/': {
+      id: '/games/scorecard/'
+      path: '/'
+      fullPath: '/games/scorecard/'
+      preLoaderRoute: typeof GamesScorecardIndexRouteImport
+      parentRoute: typeof GamesScorecardRoute
+    }
+    '/games/scorecard/players': {
+      id: '/games/scorecard/players'
+      path: '/players'
+      fullPath: '/games/scorecard/players'
+      preLoaderRoute: typeof GamesScorecardPlayersRouteImport
+      parentRoute: typeof GamesScorecardRoute
     }
     '/games/wizard/': {
       id: '/games/wizard/'
@@ -104,6 +167,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface GamesScorecardRouteChildren {
+  GamesScorecardPlayersRoute: typeof GamesScorecardPlayersRoute
+  GamesScorecardIndexRoute: typeof GamesScorecardIndexRoute
+}
+
+const GamesScorecardRouteChildren: GamesScorecardRouteChildren = {
+  GamesScorecardPlayersRoute: GamesScorecardPlayersRoute,
+  GamesScorecardIndexRoute: GamesScorecardIndexRoute,
+}
+
+const GamesScorecardRouteWithChildren = GamesScorecardRoute._addFileChildren(
+  GamesScorecardRouteChildren,
+)
+
 interface GamesWizardRouteChildren {
   GamesWizardPlayersRoute: typeof GamesWizardPlayersRoute
   GamesWizardIndexRoute: typeof GamesWizardIndexRoute
@@ -120,6 +197,7 @@ const GamesWizardRouteWithChildren = GamesWizardRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GamesScorecardRoute: GamesScorecardRouteWithChildren,
   GamesWizardRoute: GamesWizardRouteWithChildren,
 }
 export const routeTree = rootRouteImport

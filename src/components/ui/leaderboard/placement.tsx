@@ -3,19 +3,15 @@ import { useTheme } from "@mui/material"
 import Stack from "@mui/material/Stack"
 import type { FC } from "react"
 
-import { useWizardSelector } from "@/games/wizard/wizard-store"
-import { selectPlayerStanding } from "@/games/wizard/wizard.selectors"
-import type { UUID } from "@/games/wizard/wizard.types"
 import { FontAwesomeSvgIcon } from "@/integrations/font-awesome/font-awesome-svg-icon"
 import { toOrdinal } from "@/lib/numberUtils"
 
 interface PlacementProps {
-  playerId: UUID
+  standing: number
   podiumOnly?: boolean
 }
 
-export const Placement: FC<PlacementProps> = ({ playerId, podiumOnly }) => {
-  const standing = useWizardSelector(selectPlayerStanding(playerId))
+export const Placement: FC<PlacementProps> = ({ standing, podiumOnly }) => {
   const color = usePlacementColour(standing)
 
   if (podiumOnly && standing >= 4) return null

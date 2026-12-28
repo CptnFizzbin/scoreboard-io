@@ -6,9 +6,9 @@ import Typography from "@mui/material/Typography"
 import type { FC } from "react"
 
 import { Counter } from "@/components/ui/counters/Counter"
+import { Placement } from "@/components/ui/leaderboard/placement"
 import { BidCounter } from "@/games/wizard/bids/bid-counter"
 import { DealerChip } from "@/games/wizard/players/dealer-chip"
-import { Placement } from "@/games/wizard/score/placement"
 import { ScoreCounter } from "@/games/wizard/score/score-counter"
 import { TricksCounter } from "@/games/wizard/tricks/tricks-counter"
 import { useWizardSelector } from "@/games/wizard/wizard-store"
@@ -16,6 +16,7 @@ import {
   selectDealer,
   selectPhase,
   selectPlayer,
+  selectPlayerStanding,
 } from "@/games/wizard/wizard.selectors"
 import type { UUID } from "@/games/wizard/wizard.types"
 
@@ -27,6 +28,7 @@ export const PlayerCard: FC<PlayerCardProps> = ({ playerId }) => {
   const player = useWizardSelector(selectPlayer(playerId))
   const isDealer = useWizardSelector(selectDealer) === player.id
   const phase = useWizardSelector(selectPhase)
+  const standing = useWizardSelector(selectPlayerStanding(playerId))
 
   return (
     <Paper>
@@ -49,7 +51,7 @@ export const PlayerCard: FC<PlayerCardProps> = ({ playerId }) => {
               gap: 2,
             }}
           >
-            <Placement playerId={playerId} />
+            <Placement standing={standing} />
 
             <Box>
               <Stack

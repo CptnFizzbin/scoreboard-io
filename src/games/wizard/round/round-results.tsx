@@ -1,11 +1,12 @@
 import { Paper, Stack, Typography } from "@mui/material"
 import type { FC } from "react"
 
-import { Placement } from "@/games/wizard/score/placement"
+import { Placement } from "@/components/ui/leaderboard/placement"
 import { useWizardSelector } from "@/games/wizard/wizard-store"
 import {
   selectLeaderboard,
   selectPlayer,
+  selectPlayerStanding,
   selectRoundScore,
 } from "@/games/wizard/wizard.selectors"
 import type { UUID } from "@/games/wizard/wizard.types"
@@ -28,6 +29,7 @@ interface ResultRowProps {
 
 const ResultRow: FC<ResultRowProps> = ({ playerId }) => {
   const { name, score } = useWizardSelector(selectPlayer(playerId))
+  const standing = useWizardSelector(selectPlayerStanding(playerId))
   const roundScore = useWizardSelector(selectRoundScore(playerId)) ?? 0
 
   return (
@@ -40,7 +42,7 @@ const ResultRow: FC<ResultRowProps> = ({ playerId }) => {
         alignItems: "center",
       }}
     >
-      <Placement playerId={playerId} />
+      <Placement standing={standing} />
       <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: "bold" }}>
         {name}
       </Typography>

@@ -7,7 +7,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import type { MouseEvent } from "react"
 import { useState } from "react"
 
-import { LeaderboardButton } from "@/games/wizard/leaderboard/leaderboard-button"
+import { LeaderboardButton } from "@/components/ui/leaderboard/leaderboard-button"
 import { PlayerList } from "@/games/wizard/players/player-list"
 import { BackToBiddingButton } from "@/games/wizard/round/back-to-bidding-button"
 import { EndBiddingButton } from "@/games/wizard/round/end-bidding-button"
@@ -18,8 +18,10 @@ import { WizardMenu } from "@/games/wizard/wizard-menu"
 import { useWizardSelector } from "@/games/wizard/wizard-store"
 import {
   selectCurrentRound,
+  selectLeaderboard,
   selectPhase,
   selectPlayerIds,
+  selectPlayers,
   selectTotalBids,
 } from "@/games/wizard/wizard.selectors"
 
@@ -32,6 +34,8 @@ function RouteComponent() {
   const navigate = useNavigate({ from: "/games/wizard" })
   const round = useWizardSelector(selectCurrentRound)
   const phase = useWizardSelector(selectPhase)
+  const players = useWizardSelector(selectPlayers)
+  const leaderboard = useWizardSelector(selectLeaderboard)
   const totalBids = useWizardSelector(selectTotalBids)
   const numPlayers = useWizardSelector(selectPlayerIds).length
 
@@ -57,7 +61,7 @@ function RouteComponent() {
           justifyContent: "flex-end",
         }}
       >
-        <LeaderboardButton />
+        <LeaderboardButton leaderboard={leaderboard} players={players} />
 
         <IconButton size="small" onClick={handleMenuOpen}>
           <MoreVertIcon />

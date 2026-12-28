@@ -4,25 +4,23 @@ import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import type { FC } from "react"
 
-import { Placement } from "@/games/wizard/score/placement"
-import { useWizardSelector } from "@/games/wizard/wizard-store"
-import {
-  selectLeaderboard,
-  selectPlayers,
-} from "@/games/wizard/wizard.selectors"
+import { Placement } from "@/components/ui/leaderboard/placement"
+import type { Leaderboard } from "@/lib/leaderboard"
+import type { UUID } from "@/lib/uuid"
 
 interface LeaderboardDialogProps {
   open: boolean
   onClose: () => void
+  leaderboard: Leaderboard
+  players: { [playerId: UUID]: { name: string } }
 }
 
 export const LeaderboardDialog: FC<LeaderboardDialogProps> = ({
   open,
   onClose,
+  leaderboard,
+  players,
 }) => {
-  const players = useWizardSelector(selectPlayers)
-  const leaderboard = useWizardSelector(selectLeaderboard)
-
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm">
       <DialogTitle>Leaderboard</DialogTitle>
@@ -33,7 +31,7 @@ export const LeaderboardDialog: FC<LeaderboardDialogProps> = ({
             gap: 2,
           }}
         >
-          {leaderboard.map(({ playerId, score }) => (
+          {leaderboard.map(({ playerId, placement, score }) => (
             <Stack
               direction="row"
               key={playerId}
@@ -51,7 +49,7 @@ export const LeaderboardDialog: FC<LeaderboardDialogProps> = ({
                   minWidth: "min(250px, 50vw)",
                 }}
               >
-                <Placement playerId={playerId} />
+                <Placement standing={placement} />
                 <Typography>{players[playerId].name}</Typography>
               </Stack>
 
