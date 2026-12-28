@@ -2,22 +2,22 @@ import { Button } from "@mui/material"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import type { FC } from "react"
 
-import { PlayerManager } from "@/components/ui/players/player-manager"
-import { DealerChip } from "@/games/wizard/players/dealer-chip"
-import {
-  useWizardDispatch,
-  useWizardSelector,
-} from "@/games/wizard/wizard-store"
+import { PlayerManager } from "@/components/ui/players/player-manager.tsx"
+import { DealerChip } from "@/games/wizard/players/dealer-chip.tsx"
 import {
   addPlayer,
   removePlayer,
   setDealer,
-} from "@/games/wizard/wizard.actions"
+} from "@/games/wizard/wizard.actions.ts"
 import {
   selectDealer,
   selectPlayersArray,
-} from "@/games/wizard/wizard.selectors"
-import type { UUID } from "@/games/wizard/wizard.types"
+} from "@/games/wizard/wizard.selectors.ts"
+import type { UUID } from "@/games/wizard/wizard.types.ts"
+import {
+  useWizardDispatch,
+  useWizardSelector,
+} from "@/games/wizard/wizard-store.ts"
 
 export const Route = createFileRoute("/games/wizard/players")({
   component: RouteComponent,

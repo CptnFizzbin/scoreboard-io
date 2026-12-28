@@ -1,28 +1,31 @@
+import { useDialogProps } from "@cptn-fizzbin/dialog-ctrl"
+import type { DialogCtrl } from "@cptn-fizzbin/dialog-ctrl"
 import { Dialog, DialogContent, DialogTitle } from "@mui/material"
 import Divider from "@mui/material/Divider"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import type { FC } from "react"
 
-import { Placement } from "@/components/ui/leaderboard/placement"
-import type { Leaderboard } from "@/lib/leaderboard"
-import type { UUID } from "@/lib/uuid"
+import type { Leaderboard } from "@/lib/leaderboard.ts"
+import type { UUID } from "@/lib/uuid.ts"
+
+import { Placement } from "./placement.tsx"
 
 interface LeaderboardDialogProps {
-  open: boolean
-  onClose: () => void
+  ctrl: DialogCtrl<void>
   leaderboard: Leaderboard
   players: { [playerId: UUID]: { name: string } }
 }
 
 export const LeaderboardDialog: FC<LeaderboardDialogProps> = ({
-  open,
-  onClose,
+  ctrl,
   leaderboard,
   players,
 }) => {
+  const dialogProps = useDialogProps(ctrl)
+
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm">
+    <Dialog {...dialogProps} maxWidth="sm">
       <DialogTitle>Leaderboard</DialogTitle>
       <Divider />
       <DialogContent>

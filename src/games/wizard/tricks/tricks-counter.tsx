@@ -1,13 +1,13 @@
 import type { FC } from "react"
 
-import { Counter } from "@/components/ui/counters/Counter"
+import { Counter } from "@/components/ui/counters/counter.tsx"
+import { setTricks } from "@/games/wizard/wizard.actions.ts"
+import { selectPlayer } from "@/games/wizard/wizard.selectors.ts"
+import type { UUID } from "@/games/wizard/wizard.types.ts"
 import {
   useWizardDispatch,
   useWizardSelector,
-} from "@/games/wizard/wizard-store"
-import { setTricks } from "@/games/wizard/wizard.actions"
-import { selectPlayer } from "@/games/wizard/wizard.selectors"
-import type { UUID } from "@/games/wizard/wizard.types"
+} from "@/games/wizard/wizard-store.ts"
 
 interface TricksCounterProps {
   playerId: UUID

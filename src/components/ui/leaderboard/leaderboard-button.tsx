@@ -1,11 +1,12 @@
+import { useDialogCtrl } from "@cptn-fizzbin/dialog-ctrl"
 import { EmojiEvents as LeaderboardIcon } from "@mui/icons-material"
 import { Button } from "@mui/material"
 import type { FC } from "react"
-import { useState } from "react"
 
-import { LeaderboardDialog } from "@/components/ui/leaderboard/leaderboard-dialog"
-import type { Leaderboard } from "@/lib/leaderboard"
-import type { UUID } from "@/lib/uuid"
+import type { Leaderboard } from "@/lib/leaderboard.ts"
+import type { UUID } from "@/lib/uuid.ts"
+
+import { LeaderboardDialog } from "./leaderboard-dialog.tsx"
 
 interface LeaderboardButtonProps {
   leaderboard: Leaderboard
@@ -16,21 +17,20 @@ export const LeaderboardButton: FC<LeaderboardButtonProps> = ({
   leaderboard,
   players,
 }) => {
-  const [leaderboardOpen, setLeaderboardOpen] = useState(false)
+  const leaderboardDialog = useDialogCtrl<void>()
 
   return (
     <>
       <Button
         variant="outlined"
         startIcon={<LeaderboardIcon />}
-        onClick={() => setLeaderboardOpen(true)}
+        onClick={() => void leaderboardDialog.open()}
       >
         Show Leaderboard
       </Button>
 
       <LeaderboardDialog
-        open={leaderboardOpen}
-        onClose={() => setLeaderboardOpen(false)}
+        ctrl={leaderboardDialog}
         leaderboard={leaderboard}
         players={players}
       />

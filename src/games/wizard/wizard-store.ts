@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { persistReducer, persistStore } from "redux-persist"
 import storage from "redux-persist/es/storage"
 
-import { wizardReducer } from "@/games/wizard/wizard.reducer"
+import { wizardReducer } from "./wizard.reducer.ts"
 
 export function createWizardStore() {
   const persistedReducer = persistReducer(

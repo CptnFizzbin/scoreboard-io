@@ -4,15 +4,15 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import type { MouseEvent } from "react"
 import { useState } from "react"
 
-import { LeaderboardButton } from "@/components/ui/leaderboard/leaderboard-button"
-import { PlayerCard } from "@/games/scorecard/player-card"
-import { ScorecardMenu } from "@/games/scorecard/scorecard-menu"
-import { useScorecardSelector } from "@/games/scorecard/scorecard-store"
+import { LeaderboardButton } from "@/components/ui/leaderboard/leaderboard-button.tsx"
+import { PlayerCard } from "@/games/scorecard/player-card.tsx"
 import {
   selectLeaderboard,
   selectPlayers,
   selectPlayersArray,
-} from "@/games/scorecard/scorecard.selectors"
+} from "@/games/scorecard/scorecard.selectors.ts"
+import { ScorecardMenu } from "@/games/scorecard/scorecard-menu.tsx"
+import { useScorecardSelector } from "@/games/scorecard/scorecard-store.ts"
 
 export const Route = createFileRoute("/games/scorecard/")({
   component: RouteComponent,

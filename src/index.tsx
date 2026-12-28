@@ -1,12 +1,10 @@
 import { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
 
-import Mui from "@/integrations/mui"
-import TanstackQuery from "@/integrations/tanstack-query"
-import TanstackRouter from "@/integrations/tanstack-router"
-
+import Mui from "./integrations/mui/index.ts"
+import TanstackQuery from "./integrations/tanstack-query/index.ts"
+import TanstackRouter from "./integrations/tanstack-router/index.ts"
 import reportWebVitals from "./report-web-vitals.ts"
-
 import "./index.scss"
 
 // Render the app

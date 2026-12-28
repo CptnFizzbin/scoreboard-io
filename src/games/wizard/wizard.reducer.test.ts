@@ -1,16 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
-import * as actions from "@/games/wizard/wizard.actions"
-import { wizardReducer } from "@/games/wizard/wizard.reducer"
+import * as actions from "./wizard.actions.ts"
+import { wizardReducer } from "./wizard.reducer.ts"
 import {
   selectHistoryForRound,
   selectRoundScore,
-} from "@/games/wizard/wizard.selectors"
+} from "./wizard.selectors.ts"
 import type {
-  RoundHistory,
   UUID,
   WizardState,
-} from "@/games/wizard/wizard.types"
+} from "./wizard.types.ts"
 
 describe("wizardReducer", () => {
   let state: WizardState
@@ -158,7 +157,7 @@ describe("wizardReducer", () => {
     })
 
     it("should clear the history when starting a new game", () => {
-      state = { ...state, history: [1, 2, 3, 4] as unknown as RoundHistory[] }
+      state = { ...state, history: { 1: {}, 2: {} } }
       state = wizardReducer(state, actions.startNewGame())
       expect(state.history).toEqual({})
     })

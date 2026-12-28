@@ -1,15 +1,15 @@
 import { Paper, Stack, Typography } from "@mui/material"
 import type { FC } from "react"
 
-import { Placement } from "@/components/ui/leaderboard/placement"
-import { useWizardSelector } from "@/games/wizard/wizard-store"
+import { Placement } from "@/components/ui/leaderboard/placement.tsx"
 import {
   selectLeaderboard,
   selectPlayer,
   selectPlayerStanding,
   selectRoundScore,
-} from "@/games/wizard/wizard.selectors"
-import type { UUID } from "@/games/wizard/wizard.types"
+} from "@/games/wizard/wizard.selectors.ts"
+import type { UUID } from "@/games/wizard/wizard.types.ts"
+import { useWizardSelector } from "@/games/wizard/wizard-store.ts"
 
 export const RoundResults: FC = () => {
   const leaderboard = useWizardSelector(selectLeaderboard)

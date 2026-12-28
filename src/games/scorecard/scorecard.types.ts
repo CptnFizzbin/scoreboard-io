@@ -1,4 +1,4 @@
-import type { UUID } from "@/lib/uuid"
+import type { UUID } from "@/lib/uuid.ts"
 
 export interface ScorecardState {
   players: {

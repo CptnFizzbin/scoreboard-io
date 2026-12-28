@@ -5,20 +5,21 @@ import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import type { FC } from "react"
 
-import { Counter } from "@/components/ui/counters/Counter"
-import { Placement } from "@/components/ui/leaderboard/placement"
-import { BidCounter } from "@/games/wizard/bids/bid-counter"
-import { DealerChip } from "@/games/wizard/players/dealer-chip"
-import { ScoreCounter } from "@/games/wizard/score/score-counter"
-import { TricksCounter } from "@/games/wizard/tricks/tricks-counter"
-import { useWizardSelector } from "@/games/wizard/wizard-store"
+import { Counter } from "@/components/ui/counters/counter.tsx"
+import { Placement } from "@/components/ui/leaderboard/placement.tsx"
+import { BidCounter } from "@/games/wizard/bids/bid-counter.tsx"
+import { ScoreCounter } from "@/games/wizard/score/score-counter.tsx"
+import { TricksCounter } from "@/games/wizard/tricks/tricks-counter.tsx"
 import {
   selectDealer,
   selectPhase,
   selectPlayer,
   selectPlayerStanding,
-} from "@/games/wizard/wizard.selectors"
-import type { UUID } from "@/games/wizard/wizard.types"
+} from "@/games/wizard/wizard.selectors.ts"
+import type { UUID } from "@/games/wizard/wizard.types.ts"
+import { useWizardSelector } from "@/games/wizard/wizard-store.ts"
+
+import { DealerChip } from "./dealer-chip.tsx"
 
 interface PlayerCardProps {
   playerId: UUID

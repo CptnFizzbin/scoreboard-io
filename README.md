@@ -32,7 +32,7 @@ This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
 
 ## Linting & Formatting
 
-This project uses [ESLint](https://eslint.org/) (with [`@stylistic/eslint-plugin`](https://eslint.style/) for formatting) for linting and formatting. The following scripts are available:
+This project uses [Oxlint](https://oxc.rs/docs/guide/usage/linter), configured by [`@cptn-fizzbin/oxlint-plugin`](https://github.com/CptnFizzbin/js-toolkit), for linting and formatting. ESLint lints `package.json` only. The following scripts are available:
 
 
 ```bash

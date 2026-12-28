@@ -1,6 +1,6 @@
 import { sort } from "fast-sort"
 
-import type { UUID } from "@/lib/uuid"
+import type { UUID } from "./uuid.ts"
 
 export interface LeaderboardRow {
   playerId: UUID
@@ -15,7 +15,7 @@ export interface Leaderboard {
 }
 
 export function createLeaderboard(
-  players: { id: UUID, score: number }[],
+  players: { id: UUID; score: number }[],
 ): Leaderboard {
   const playersByScore = sort(players).by([{ desc: (player) => player.score }])
 

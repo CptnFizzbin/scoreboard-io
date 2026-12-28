@@ -5,8 +5,8 @@ import { Menu, MenuItem } from "@mui/material"
 import { useNavigate } from "@tanstack/react-router"
 import type { FC } from "react"
 
-import { useWizardDispatch } from "@/games/wizard/wizard-store"
-import { startNewGame } from "@/games/wizard/wizard.actions"
+import { startNewGame } from "./wizard.actions.ts"
+import { useWizardDispatch } from "./wizard-store.ts"
 
 interface WizardMenuProps extends MenuProps {
   onClose: () => void
@@ -22,7 +22,7 @@ export const WizardMenu: FC<WizardMenuProps> = (props) => {
   }
 
   const onManagePlayers = () => {
-    navigate({ to: "players" })
+    void navigate({ to: "players" })
     props.onClose()
   }
 

@@ -1,8 +1,8 @@
 import { createAction } from "@reduxjs/toolkit"
 
-import type { UUID } from "@/lib/uuid"
+import type { UUID } from "@/lib/uuid.ts"
 
-export const addPlayer = createAction<{ id: UUID, name: string }>(
+export const addPlayer = createAction<{ id: UUID; name: string }>(
   "game/scorecard/addPlayer",
 )
 export const removePlayer = createAction<{ id: UUID }>(
@@ -10,7 +10,7 @@ export const removePlayer = createAction<{ id: UUID }>(
 )
 
 // Negative points are subtracted from the score
-export const addPoints = createAction<{ playerId: UUID, points: number }>(
+export const addPoints = createAction<{ playerId: UUID; points: number }>(
   "game/scorecard/addPoints",
 )
 

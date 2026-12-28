@@ -1,5 +1,5 @@
-import { Devtools } from "./devtools"
-import { Provider } from "./provider"
+import { Devtools } from "./devtools.tsx"
+import { Provider } from "./provider.tsx"
 
 export default {
   Devtools,
