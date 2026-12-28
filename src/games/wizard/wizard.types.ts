@@ -1,4 +1,6 @@
-export type UUID = ReturnType<typeof crypto.randomUUID>
+import type { UUID } from "@/lib/uuid"
+
+export type { UUID }
 
 export type RoundPhase = "bidding" | "play" | "results"
 

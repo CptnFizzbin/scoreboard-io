@@ -1,12 +1,9 @@
 import { createSelector } from "reselect"
 
-import type { Leaderboard } from "@/games/wizard/leaderboard/leaderboard"
-import {
-  createLeaderboard,
-
-} from "@/games/wizard/leaderboard/leaderboard"
 import { calcRoundScore } from "@/games/wizard/score/calc-round-score"
 import type { UUID, WizardState } from "@/games/wizard/wizard.types"
+import type { Leaderboard } from "@/lib/leaderboard"
+import { createLeaderboard } from "@/lib/leaderboard"
 
 export const selectCurrentRound = (state: WizardState) => state.round
 

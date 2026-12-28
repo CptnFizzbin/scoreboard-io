@@ -5,7 +5,7 @@ import { devtools } from "@tanstack/devtools-vite"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import basicSsl from "@vitejs/plugin-basic-ssl"
 import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
-import checker from "vite-plugin-checker"
+import { checker } from "vite-plugin-checker"
 import { defineConfig } from "vitest/config"
 
 // https://vitejs.dev/config/

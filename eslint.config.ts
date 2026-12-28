@@ -1,6 +1,6 @@
 import js from "@eslint/js"
 import stylistic from "@stylistic/eslint-plugin"
-import { defineConfig } from "eslint/config"
+import { defineConfig, globalIgnores } from "eslint/config"
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript"
 import { importX } from "eslint-plugin-import-x"
 import pluginReact from "eslint-plugin-react"
@@ -9,6 +9,7 @@ import globals from "globals"
 import tseslint from "typescript-eslint"
 
 export default defineConfig([
+  globalIgnores(["dist/", "dist-ssr/"]),
   tseslint.configs.recommended,
   pluginReact.configs.flat.recommended,
   reactHooks.configs.flat.recommended,
