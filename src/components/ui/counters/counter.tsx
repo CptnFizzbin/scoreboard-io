@@ -4,7 +4,8 @@ import Button from "@mui/material/Button"
 import Divider from "@mui/material/Divider"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
-import type { FC, PropsWithChildren } from "react"
+import type { FC } from "react"
+import { Fragment } from "react"
 
 type CounterProps = {
   label: string
@@ -12,8 +13,11 @@ type CounterProps = {
 } & (
   | {
     readonly?: false
-    onPlusClick: () => void
-    onMinusClick: () => void
+    /** Amounts the buttons add and subtract. */
+    steps?: number[]
+    min?: number
+    max?: number
+    onChange: (amount: number) => void
   }
   | { readonly: true }
 )
@@ -29,7 +33,7 @@ export const Counter: FC<CounterProps> = (props) => {
         justifyContent: "center",
       }}
     >
-      <Typography variant="body2" color="textSecondary">
+      <Typography variant="body2" color="textSecondary" noWrap>
         {label}
       </Typography>
       <Typography
@@ -47,6 +51,11 @@ export const Counter: FC<CounterProps> = (props) => {
 
   if (readonly) return display
 
+  const { steps = [1], min = -Infinity, max = Infinity, onChange } = props
+  const ascendingSteps = steps.toSorted((a, b) => a - b)
+  // As wide as the counter is tall, so a single button is square
+  const buttonWidth = steps.length === 1 ? 64 : 48
+
   return (
     <Stack
       direction="row"
@@ -56,33 +65,55 @@ export const Counter: FC<CounterProps> = (props) => {
         borderRadius: "inherit",
       }}
     >
-      <CounterButton label="decrease" onClick={props.onMinusClick}>
-        <RemoveIcon />
-      </CounterButton>
-      <Divider orientation="vertical" flexItem />
+      {ascendingSteps.toReversed().map((step) => (
+        <Fragment key={step}>
+          <CounterButton
+            label={label}
+            amount={-step}
+            width={buttonWidth}
+            disabled={value <= min}
+            onClick={() => onChange(-step)}
+          />
+          <Divider orientation="vertical" flexItem />
+        </Fragment>
+      ))}
       {display}
-      <Divider orientation="vertical" flexItem />
-      <CounterButton label="increase" onClick={props.onPlusClick}>
-        <AddIcon />
-      </CounterButton>
+      {ascendingSteps.map((step) => (
+        <Fragment key={step}>
+          <Divider orientation="vertical" flexItem />
+          <CounterButton
+            label={label}
+            amount={step}
+            width={buttonWidth}
+            disabled={value >= max}
+            onClick={() => onChange(step)}
+          />
+        </Fragment>
+      ))}
     </Stack>
   )
 }
 
-type CounterButtonProps = PropsWithChildren<{
+interface CounterButtonProps {
   label: string
+  amount: number
+  width: number
+  disabled: boolean
   onClick: () => void
-}>
+}
 
-const CounterButton: FC<CounterButtonProps> = ({ label, onClick, children }) => {
+const CounterButton: FC<CounterButtonProps> = ({ label, amount, width, disabled, onClick }) => {
+  const size = Math.abs(amount)
+  const Icon = amount > 0 ? AddIcon : RemoveIcon
+
   return (
     <Button
       onClick={onClick}
-      aria-label={label}
-      // As wide as the counter is tall, so the button is square
-      sx={{ width: 64, minWidth: 64, padding: 0, borderRadius: 0 }}
+      disabled={disabled}
+      aria-label={`${amount > 0 ? "Increase" : "Decrease"} ${label} by ${size}`}
+      sx={{ width, minWidth: width, padding: 0, borderRadius: 0 }}
     >
-      {children}
+      {size === 1 ? <Icon /> : `${amount > 0 ? "+" : "−"}${size}`}
     </Button>
   )
 }

@@ -3,18 +3,14 @@ import AppBar from "@mui/material/AppBar"
 import IconButton from "@mui/material/IconButton"
 import Toolbar from "@mui/material/Toolbar"
 import Typography from "@mui/material/Typography"
-import { Link, useLocation } from "@tanstack/react-router"
+import { Link, useParams } from "@tanstack/react-router"
 import type { FC } from "react"
 
-const gameTitles = {
-  "/games/wizard": "Wizard",
-  "/games/scorecard": "Scorecard",
-}
+import { games } from "@/games/registry.ts"
 
 export const Header: FC = () => {
-  const pathname = useLocation({ select: (location) => location.pathname })
-  const game = Object.entries(gameTitles)
-    .find(([path]) => pathname.startsWith(path))?.[1]
+  const { game: gameId } = useParams({ strict: false })
+  const game = games.find(({ id }) => id === gameId)
 
   return (
     <AppBar position="static">
@@ -36,7 +32,7 @@ export const Header: FC = () => {
             color: "inherit",
           }}
         >
-          {game ? `Scoreboard - ${game}` : "Scoreboard"}
+          {game ? `Scoreboard - ${game.name}` : "Scoreboard"}
         </Typography>
       </Toolbar>
     </AppBar>

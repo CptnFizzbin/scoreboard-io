@@ -49,13 +49,12 @@ src/
 │   ├── redux/           # Redux utilities
 │   ├── tanstack-query/  # React Query setup
 │   └── tanstack-router/ # Router configuration
-├── lib/games/           # Game logic
-│   └── wizard/          # Wizard card game implementation
-│       ├── players/     # Player management
-│       ├── bids/        # Bidding logic
-│       ├── tricks/      # Trick tracking
-│       ├── score/       # Scoring system
-│       └── round/       # Round management
+├── engine/              # Everything games share: runs game definitions and saves games
+│   ├── features/        # Behaviour games can add, such as a dealer
+│   ├── schema/          # The interfaces and events of a game definition
+│   └── screen/          # Pages every game uses
+├── games/               # One folder per game, and the registry that lists them
+├── lib/                 # Shared helpers
 ├── routes/              # TanStack Router routes
 ├── index.tsx            # App entry point
 └── index.scss           # Global styles
@@ -81,10 +80,8 @@ import * as Icons from '@mui/icons-material';
 ### 2. **Redux & State Management**
 
 - Use Redux Toolkit for state management
-- Organize state by feature (e.g., `players`, `bids`, `tricks`, `score`)
 - Create reducers, actions, and selectors in separate files
 - Use the `create-thunk-action.ts` utility for async thunks
-- Use selectors to derive state (see `player.selectors.ts`, `score.selectors.ts`)
 
 Example patterns:
 
@@ -111,11 +108,7 @@ Example patterns:
 ### 5. **Component Organization**
 
 - Place reusable UI components in `src/components/ui/`
-- Game-specific logic lives in `src/lib/games/`
-- Each game feature has its own directory with:
-  - Component files (`.tsx`)
-  - Redux files (actions, reducers, selectors)
-  - Type definitions
+- Games are described by definitions in `src/games/`, not custom components. See `docs/game-definitions.md`
 
 ### 6. **Testing**
 
@@ -156,7 +149,7 @@ Use `@/` to import from src:
 
 ```typescript
 import { Button } from '@/components/ui/header';
-import { playerSelector } from '@/lib/games/wizard/players/player.selectors';
+import { games } from '@/games/registry.ts';
 ```
 
 ## TypeScript Configuration

@@ -14,6 +14,8 @@ import type { UUID } from "@/lib/uuid.ts"
 
 interface PlayerManagerProps {
   players: { id: UUID; name: string }[]
+  /** False when the game is full. */
+  canAdd: boolean
   onBack: () => void
   onAdd: (name: string) => void
   onRemove: (playerId: UUID) => void
@@ -22,6 +24,7 @@ interface PlayerManagerProps {
 
 export const PlayerManager: FC<PlayerManagerProps> = ({
   players,
+  canAdd,
   onBack,
   onAdd,
   onRemove,
@@ -30,7 +33,7 @@ export const PlayerManager: FC<PlayerManagerProps> = ({
   const [newPlayerName, setNewPlayerName] = useState("")
 
   const onAddPlayer = () => {
-    if (newPlayerName.trim()) {
+    if (canAdd && newPlayerName.trim()) {
       onAdd(newPlayerName)
       setNewPlayerName("")
     }
@@ -117,12 +120,14 @@ export const PlayerManager: FC<PlayerManagerProps> = ({
           onKeyUp={onKeyPress}
           fullWidth
           size="small"
+          disabled={!canAdd}
+          helperText={canAdd ? undefined : "This game is full"}
           placeholder="Enter player name"
         />
         <Button
           variant="contained"
           onClick={onAddPlayer}
-          disabled={!newPlayerName.trim()}
+          disabled={!canAdd || !newPlayerName.trim()}
           startIcon={<AddIcon />}
         >
           Add

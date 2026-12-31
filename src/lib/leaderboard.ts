@@ -16,8 +16,11 @@ export interface Leaderboard {
 
 export function createLeaderboard(
   players: { id: UUID; score: number }[],
+  winner: "highest" | "lowest" = "highest",
 ): Leaderboard {
-  const playersByScore = sort(players).by([{ desc: (player) => player.score }])
+  const playersByScore = winner === "highest"
+    ? sort(players).desc((player) => player.score)
+    : sort(players).asc((player) => player.score)
 
   return {
     getPlacement(playerId: UUID): number {
