@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { persistReducer, persistStore } from "redux-persist"
 import storage from "redux-persist/es/storage"
 
-import { scorecardReducer } from "@/games/scorecard/scorecard.reducer"
+import { scorecardReducer } from "./scorecard.reducer.ts"
 
 export function createScorecardStore() {
   const persistedReducer = persistReducer(

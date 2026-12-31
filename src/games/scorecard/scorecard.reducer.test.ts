@@ -5,8 +5,8 @@ import {
   addPoints,
   removePlayer,
   startNewGame,
-} from "@/games/scorecard/scorecard.actions"
-import { scorecardReducer } from "@/games/scorecard/scorecard.reducer"
+} from "./scorecard.actions.ts"
+import { scorecardReducer } from "./scorecard.reducer.ts"
 
 const alice = { id: crypto.randomUUID(), name: "Alice" }
 const bob = { id: crypto.randomUUID(), name: "Bob" }

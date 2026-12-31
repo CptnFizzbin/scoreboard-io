@@ -3,8 +3,8 @@ import { useTheme } from "@mui/material"
 import Stack from "@mui/material/Stack"
 import type { FC } from "react"
 
-import { FontAwesomeSvgIcon } from "@/integrations/font-awesome/font-awesome-svg-icon"
-import { toOrdinal } from "@/lib/numberUtils"
+import { FontAwesomeSvgIcon } from "@/integrations/font-awesome/font-awesome-svg-icon.tsx"
+import { toOrdinal } from "@/lib/number-utils.ts"
 
 interface PlacementProps {
   standing: number

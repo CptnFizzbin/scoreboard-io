@@ -1,21 +1,22 @@
+import { useDialogCtrl, useDialogProps } from "@cptn-fizzbin/dialog-ctrl"
 import { Dialog, DialogActions, DialogContent, Typography } from "@mui/material"
 import Button from "@mui/material/Button"
 import type { FC } from "react"
-import { useState } from "react"
 
-import {
-  useWizardDispatch,
-  useWizardSelector,
-} from "@/games/wizard/wizard-store"
-import { endRound } from "@/games/wizard/wizard.actions"
+import { endRound } from "@/games/wizard/wizard.actions.ts"
 import {
   selectCurrentRound,
   selectTotalTricks,
-} from "@/games/wizard/wizard.selectors"
+} from "@/games/wizard/wizard.selectors.ts"
+import {
+  useWizardDispatch,
+  useWizardSelector,
+} from "@/games/wizard/wizard-store.ts"
 
 export const EndRoundButton: FC = () => {
   const dispatch = useWizardDispatch()
-  const [checkDialogOpen, setCheckDialogOpen] = useState(false)
+  const checkDialog = useDialogCtrl<void>()
+  const checkDialogProps = useDialogProps(checkDialog)
 
   const round = useWizardSelector(selectCurrentRound)
   const totalTricks = useWizardSelector(selectTotalTricks)
@@ -23,7 +24,7 @@ export const EndRoundButton: FC = () => {
 
   const onClick = () => {
     if (totalTricks !== round) {
-      setCheckDialogOpen(true)
+      void checkDialog.open()
     } else {
       dispatch(endRound())
     }
@@ -35,7 +36,7 @@ export const EndRoundButton: FC = () => {
         End Round
       </Button>
 
-      <Dialog open={checkDialogOpen} onClose={() => setCheckDialogOpen(false)}>
+      <Dialog {...checkDialogProps}>
         <DialogContent>
           <Typography>
             {tricksDelta > 0
@@ -56,7 +57,7 @@ export const EndRoundButton: FC = () => {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setCheckDialogOpen(false)} fullWidth>
+          <Button onClick={checkDialogProps.onClose} fullWidth>
             Cancel
           </Button>
         </DialogActions>

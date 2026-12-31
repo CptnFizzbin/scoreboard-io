@@ -10,10 +10,10 @@ import Typography from "@mui/material/Typography"
 import type { FC, KeyboardEvent, ReactNode } from "react"
 import { useState } from "react"
 
-import type { UUID } from "@/lib/uuid"
+import type { UUID } from "@/lib/uuid.ts"
 
 interface PlayerManagerProps {
-  players: { id: UUID, name: string }[]
+  players: { id: UUID; name: string }[]
   onBack: () => void
   onAdd: (name: string) => void
   onRemove: (playerId: UUID) => void

@@ -1,10 +1,10 @@
 import { createAction } from "@reduxjs/toolkit"
 
-import type { UUID } from "@/games/wizard/wizard.types"
+import type { UUID } from "./wizard.types.ts"
 
-export const setPlayers
-  = createAction<{ id: UUID, name: string }[]>("players/setPlayers")
-export const addPlayer = createAction<{ id: UUID, name: string }>(
+export const setPlayers =
+  createAction<{ id: UUID; name: string }[]>("players/setPlayers")
+export const addPlayer = createAction<{ id: UUID; name: string }>(
   "players/addPlayer",
 )
 export const removePlayer = createAction<{ id: UUID }>("players/removePlayer")
@@ -15,10 +15,10 @@ export const setDealer = createAction<{ playerId: UUID }>(
   "game/wizard/setDealer",
 )
 
-export const setBid = createAction<{ playerId: UUID, bid: number }>(
+export const setBid = createAction<{ playerId: UUID; bid: number }>(
   "game/wizard/setBid",
 )
-export const setTricks = createAction<{ playerId: UUID, tricks: number }>(
+export const setTricks = createAction<{ playerId: UUID; tricks: number }>(
   "game/wizard/setTricks",
 )
 

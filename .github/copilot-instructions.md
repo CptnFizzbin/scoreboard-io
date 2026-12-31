@@ -30,7 +30,8 @@ This is a **TanStack-based React application** for managing scoreboards and game
 **Development & Testing:**
 
 - Vitest 3.0.5 with jsdom
-- ESLint with `@stylistic/eslint-plugin` (linting & formatting)
+- Oxlint with `@cptn-fizzbin/oxlint-plugin` (linting & formatting), ESLint for `package.json`
+- `@cptn-fizzbin/dialog-ctrl` for dialog state
 - TanStack Devtools for debugging
 
 **Package Manager:** Yarn 4.12.0
@@ -120,12 +121,12 @@ Example patterns:
 
 - Use Vitest for unit and integration tests
 - Test files: `*.test.ts` or `*.test.tsx`
-- Tests are configured in `vitest.setup.ts`
+- Tests are configured in `vite.config.ts`
 - Run tests: `yarn test`
 
 ### 7. **Code Quality**
 
-- Use ESLint (with `@stylistic/eslint-plugin`) for linting and formatting
+- Use Oxlint (with `@cptn-fizzbin/oxlint-plugin`) for linting and formatting
 - Commands:
   - `yarn lint` - Check for issues
   - `yarn fix` - Auto-fix formatting and some issues

@@ -1,13 +1,13 @@
 import { createReducer } from "@reduxjs/toolkit"
 
-import { calcRoundScore } from "@/games/wizard/score/calc-round-score"
-import * as actions from "@/games/wizard/wizard.actions"
+import { calcRoundScore } from "./score/calc-round-score.ts"
+import * as actions from "./wizard.actions.ts"
 import type {
   Player,
   RoundHistory,
   UUID,
   WizardState,
-} from "@/games/wizard/wizard.types"
+} from "./wizard.types.ts"
 
 const defaultState: WizardState = {
   round: 1,
@@ -17,8 +17,8 @@ const defaultState: WizardState = {
   history: {},
 }
 
-export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
-  addCase(actions.setPlayers, (state, { payload }) => {
+export const wizardReducer = createReducer(defaultState, (builder) => {
+  builder.addCase(actions.setPlayers, (state, { payload }) => {
     const players: Player[] = payload.map((player) => ({
       id: player.id,
       name: player.name,
@@ -32,11 +32,11 @@ export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
     )
   })
 
-  addCase(actions.setDealer, (state, { payload }) => {
+  builder.addCase(actions.setDealer, (state, { payload }) => {
     state.dealer = payload.playerId
   })
 
-  addCase(actions.addPlayer, (state, { payload }) => {
+  builder.addCase(actions.addPlayer, (state, { payload }) => {
     state.players[payload.id] = {
       id: payload.id,
       name: payload.name,
@@ -51,7 +51,7 @@ export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
     }
   })
 
-  addCase(actions.removePlayer, (state, { payload }) => {
+  builder.addCase(actions.removePlayer, (state, { payload }) => {
     if (state.dealer === payload.id) {
       state.dealer = getNextDealer(state)
     }
@@ -59,7 +59,7 @@ export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
     delete state.players[payload.id]
   })
 
-  addCase(actions.startNewGame, (state) => {
+  builder.addCase(actions.startNewGame, (state) => {
     state.round = 1
     state.phase = "bidding"
     state.history = {}
@@ -73,27 +73,27 @@ export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
     state.dealer = getNextDealer(state)
   })
 
-  addCase(actions.setBid, (state, { payload }) => {
+  builder.addCase(actions.setBid, (state, { payload }) => {
     state.players[payload.playerId].bid = payload.bid
   })
 
-  addCase(actions.setTricks, (state, { payload }) => {
+  builder.addCase(actions.setTricks, (state, { payload }) => {
     state.players[payload.playerId].tricks = payload.tricks
   })
 
-  addCase(actions.endBidding, (state) => {
+  builder.addCase(actions.endBidding, (state) => {
     if (state.phase !== "bidding") return
 
     state.phase = "play"
   })
 
-  addCase(actions.backToBidding, (state) => {
+  builder.addCase(actions.backToBidding, (state) => {
     if (state.phase !== "play") return
 
     state.phase = "bidding"
   })
 
-  addCase(actions.endRound, (state) => {
+  builder.addCase(actions.endRound, (state) => {
     // Guards against a round being scored twice
     if (state.phase === "results") return
 
@@ -111,7 +111,7 @@ export const wizardReducer = createReducer(defaultState, ({ addCase }) => {
     state.phase = "results"
   })
 
-  addCase(actions.nextRound, (state) => {
+  builder.addCase(actions.nextRound, (state) => {
     if (state.phase !== "results") return
 
     for (const player of Object.values(state.players)) {

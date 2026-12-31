@@ -1,8 +1,9 @@
 import { createSelector } from "reselect"
 
-import type { ScorecardState } from "@/games/scorecard/scorecard.types"
-import { createLeaderboard } from "@/lib/leaderboard"
-import type { UUID } from "@/lib/uuid"
+import { createLeaderboard } from "@/lib/leaderboard.ts"
+import type { UUID } from "@/lib/uuid.ts"
+
+import type { ScorecardState } from "./scorecard.types.ts"
 
 export const selectPlayers = (state: ScorecardState) => state.players
 

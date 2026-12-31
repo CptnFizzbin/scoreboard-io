@@ -1,5 +1,5 @@
-import { Provider } from "./provider"
-import * as themes from "./themes"
+import { Provider } from "./provider.tsx"
+import * as themes from "./themes/index.ts"
 
 export default {
   Provider,

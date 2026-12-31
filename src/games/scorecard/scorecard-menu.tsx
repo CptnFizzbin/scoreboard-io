@@ -5,8 +5,8 @@ import { Menu, MenuItem } from "@mui/material"
 import { useNavigate } from "@tanstack/react-router"
 import type { FC } from "react"
 
-import { useScorecardDispatch } from "@/games/scorecard/scorecard-store"
-import { startNewGame } from "@/games/scorecard/scorecard.actions"
+import { startNewGame } from "./scorecard.actions.ts"
+import { useScorecardDispatch } from "./scorecard-store.ts"
 
 interface ScorecardMenuProps extends MenuProps {
   onClose: () => void
@@ -22,7 +22,7 @@ export const ScorecardMenu: FC<ScorecardMenuProps> = (props) => {
   }
 
   const onManagePlayers = () => {
-    navigate({ to: "players" })
+    void navigate({ to: "players" })
     props.onClose()
   }
 

@@ -7,15 +7,13 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import type { MouseEvent } from "react"
 import { useState } from "react"
 
-import { LeaderboardButton } from "@/components/ui/leaderboard/leaderboard-button"
-import { PlayerList } from "@/games/wizard/players/player-list"
-import { BackToBiddingButton } from "@/games/wizard/round/back-to-bidding-button"
-import { EndBiddingButton } from "@/games/wizard/round/end-bidding-button"
-import { EndRoundButton } from "@/games/wizard/round/end-round-button"
-import { NextRoundButton } from "@/games/wizard/round/next-round-button"
-import { RoundResults } from "@/games/wizard/round/round-results"
-import { WizardMenu } from "@/games/wizard/wizard-menu"
-import { useWizardSelector } from "@/games/wizard/wizard-store"
+import { LeaderboardButton } from "@/components/ui/leaderboard/leaderboard-button.tsx"
+import { PlayerList } from "@/games/wizard/players/player-list.tsx"
+import { BackToBiddingButton } from "@/games/wizard/round/back-to-bidding-button.tsx"
+import { EndBiddingButton } from "@/games/wizard/round/end-bidding-button.tsx"
+import { EndRoundButton } from "@/games/wizard/round/end-round-button.tsx"
+import { NextRoundButton } from "@/games/wizard/round/next-round-button.tsx"
+import { RoundResults } from "@/games/wizard/round/round-results.tsx"
 import {
   selectCurrentRound,
   selectLeaderboard,
@@ -23,7 +21,9 @@ import {
   selectPlayerIds,
   selectPlayers,
   selectTotalBids,
-} from "@/games/wizard/wizard.selectors"
+} from "@/games/wizard/wizard.selectors.ts"
+import { WizardMenu } from "@/games/wizard/wizard-menu.tsx"
+import { useWizardSelector } from "@/games/wizard/wizard-store.ts"
 
 export const Route = createFileRoute("/games/wizard/")({
   component: RouteComponent,

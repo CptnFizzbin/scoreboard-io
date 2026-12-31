@@ -2,8 +2,8 @@ import { ArrowBack as ArrowBackIcon } from "@mui/icons-material"
 import { Button } from "@mui/material"
 import type { FC } from "react"
 
-import { useWizardDispatch } from "@/games/wizard/wizard-store"
-import { backToBidding } from "@/games/wizard/wizard.actions"
+import { backToBidding } from "@/games/wizard/wizard.actions.ts"
+import { useWizardDispatch } from "@/games/wizard/wizard-store.ts"
 
 export const BackToBiddingButton: FC = () => {
   const dispatch = useWizardDispatch()

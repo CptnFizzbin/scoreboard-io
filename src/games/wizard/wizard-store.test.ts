@@ -1,10 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
-import type { WizardStore } from "@/games/wizard/wizard-store"
-import {
-  createWizardStore,
-
-} from "@/games/wizard/wizard-store"
 import {
   endRound,
   nextRound,
@@ -12,9 +7,14 @@ import {
   setPlayers,
   setTricks,
   startNewGame,
-} from "@/games/wizard/wizard.actions"
-import { selectPlayer } from "@/games/wizard/wizard.selectors"
-import type { UUID } from "@/games/wizard/wizard.types"
+} from "./wizard.actions.ts"
+import { selectPlayer } from "./wizard.selectors.ts"
+import type { UUID } from "./wizard.types.ts"
+import type { WizardStore } from "./wizard-store.ts"
+import {
+  createWizardStore,
+
+} from "./wizard-store.ts"
 
 describe("Wizard Store", () => {
   let store: WizardStore

@@ -1,7 +1,7 @@
 import { SvgIcon } from "@mui/material"
 import { forwardRef } from "react"
 
-import type { FontAwesomeIconData } from "@/integrations/font-awesome/font-awesome-icon-data"
+import type { FontAwesomeIconData } from "./font-awesome-icon-data.tsx"
 
 interface FontAwesomeSvgIconProps {
   icon: FontAwesomeIconData
@@ -25,8 +25,8 @@ export const FontAwesomeSvgIcon = forwardRef<
           )
         : (
             svgPathData.map((d: string, i: number) => (
-              // eslint-disable-next-line react/jsx-key -- No unique key available for paths
-              <path style={{ opacity: i === 0 ? 0.4 : 1 }} d={d} />
+              // Path order is fixed, so the index is a stable key
+              <path key={i} style={{ opacity: i === 0 ? 0.4 : 1 }} d={d} />
             ))
           )}
     </SvgIcon>

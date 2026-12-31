@@ -2,18 +2,19 @@ import { Button, Divider, Paper, Stack, TextField, Typography } from "@mui/mater
 import type { FC } from "react"
 import { useState } from "react"
 
-import { Counter } from "@/components/ui/counters/Counter"
-import { Placement } from "@/components/ui/leaderboard/placement"
-import {
-  useScorecardDispatch,
-  useScorecardSelector,
-} from "@/games/scorecard/scorecard-store"
-import { addPoints } from "@/games/scorecard/scorecard.actions"
+import { Counter } from "@/components/ui/counters/counter.tsx"
+import { Placement } from "@/components/ui/leaderboard/placement.tsx"
+import type { UUID } from "@/lib/uuid.ts"
+
+import { addPoints } from "./scorecard.actions.ts"
 import {
   selectPlayer,
   selectPlayerStanding,
-} from "@/games/scorecard/scorecard.selectors"
-import type { UUID } from "@/lib/uuid"
+} from "./scorecard.selectors.ts"
+import {
+  useScorecardDispatch,
+  useScorecardSelector,
+} from "./scorecard-store.ts"
 
 interface PlayerCardProps {
   playerId: UUID
