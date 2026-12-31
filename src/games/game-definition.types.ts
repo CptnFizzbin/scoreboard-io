@@ -3,7 +3,25 @@ import type { UUID } from "@/lib/uuid.ts"
 /** One player's counter values for one round, keyed by counter id. */
 export type CounterValues = Record<string, number>
 
-export interface GameContext {
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue }
+
+/**
+ * Reads and writes the game's own state, which is shared by all rounds and players.
+ * Definition functions can run any number of times, so repeating a write must be harmless.
+ */
+export interface GameStateAccess {
+  /** Undefined until the key is set. */
+  getState: (key: string) => JsonValue | undefined
+  setState: (key: string, value: JsonValue) => void
+}
+
+export interface GameContext extends GameStateAccess {
   /** Starts at 1. */
   round: number
   playerCount: number
@@ -56,10 +74,12 @@ export interface PhaseDefinition {
 export type RoundCount =
   | number
   | "endless"
-  | ((context: Pick<GameContext, "playerCount">) => number)
+  | ((context: Omit<GameContext, "round">) => number)
 
 /** The same phases every round, or a function returning a given round's phases. */
-export type RoundPhases = PhaseDefinition[] | ((round: number) => PhaseDefinition[])
+export type RoundPhases =
+  | PhaseDefinition[]
+  | ((round: number, state: GameStateAccess) => PhaseDefinition[])
 
 export interface GameDefinition {
   id: string
@@ -81,7 +101,7 @@ export interface GameDefinition {
   rounds: RoundCount
   phases: RoundPhases
   /** One player's points for a round. Defaults to the sum of their counters. */
-  score?: (values: CounterValues, round: number) => number
+  score?: (values: CounterValues, context: GameContext) => number
   /** Shows a results screen after each round. Defaults to false. */
   results?: boolean
 }

@@ -80,8 +80,7 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 
 - `rounds` is a number, a function of the player count, or `"endless"`. Function results are rounded down.
 - `phases` is a list used for every round, or a function that takes the round number, starting at 1, and returns that
-  round's phases. The function must always return the same phases for the same round, because going back to a round
-  calls it again.
+  round's phases. The function is called again when going back, so it should return the same phases for the same round.
 - With `results: true`, a results screen follows the last phase of every round, showing round points, totals and a
   button to continue. Otherwise the next round starts immediately.
 
@@ -93,6 +92,30 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 - Scores are never stored. They are always calculated from the entered values, so correcting an old value corrects
   every total after it.
 - `winner` decides whether standings rank the highest or lowest total first.
+
+### Game state
+
+Every function in a definition can read and write the game's own state, for anything the counters don't cover. It is one
+JSON object per game, shared by all rounds and players. The functions are on the context argument, or on the second
+argument of `phases`:
+
+```ts
+validate: ({ total, setState }) => {
+  setState("carriedOver", 10 - total("won"))
+  return null
+},
+summary: ({ getState }) => `Carried over: ${getState("carriedOver") ?? 0}`,
+```
+
+- `getState(key)` returns `undefined` until the key is set. Its type is any JSON value, so check it before using it as
+  a specific type.
+- `setState(key, value)` replaces the key's value. Setting an equal value changes nothing.
+- Writes are applied after the function returns, but later `getState` calls in the same function see them.
+- The engine can call any function repeatedly, for example every time the screen updates. Write values that come out the
+  same each time. Adding to the previous value would count too many times.
+- State is not kept per round, so going back does not undo it. For a value that differs by round, include the round
+  number in the key.
+- State is part of the save. Starting a new game clears it.
 
 ### Going back
 
@@ -109,7 +132,7 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 ### Player tags
 
 - `tagPlayers` returns labels to show beside players' names, such as "First Player" in Wingspan. It receives the round
-  number and the players in the order they were added, and is called again whenever either changes.
+  number and the players in the order they were added.
 - Tags are only displayed. They are not stored and do not affect scores.
 - Tags cannot be moved by hand. Use `dealer` when players need to choose who starts with the role.
 
@@ -130,7 +153,7 @@ The game ends when its rounds run out, and the final standings are shown.
 
 ### State
 
-Only what players enter is stored, along with the current position:
+The engine stores what players enter, the current position, and the game's own state:
 
 ```ts
 interface GameState {
@@ -141,6 +164,8 @@ interface GameState {
     dealer: UUID | null
     values: Record<UUID, CounterValues>
   }[]
+  /** Read and written with `getState` and `setState` */
+  custom: Record<string, JsonValue>
 }
 ```
 

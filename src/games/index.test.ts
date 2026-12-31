@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { createTestContext } from "./definitions/create-test-context.ts"
 import type { GameDefinition } from "./game-definition.types.ts"
 import { games } from "./index.ts"
 
@@ -10,7 +11,7 @@ const duplicates = (ids: string[]) =>
 
 function getRoundCount({ rounds }: GameDefinition, playerCount: number) {
   if (rounds === "endless") return ENDLESS_ROUNDS_CHECKED
-  return Math.floor(typeof rounds === "function" ? rounds({ playerCount }) : rounds)
+  return Math.floor(typeof rounds === "function" ? rounds(createTestContext({ playerCount })) : rounds)
 }
 
 /** Every round's phases, for each number of players the game allows. */
@@ -20,7 +21,7 @@ function getGames(definition: GameDefinition) {
   return Array.from({ length: max - min + 1 }, (_, extraPlayers) => {
     const roundCount = getRoundCount(definition, min + extraPlayers)
     return Array.from({ length: roundCount }, (_round, index) =>
-      typeof phases === "function" ? phases(index + 1) : phases)
+      typeof phases === "function" ? phases(index + 1, createTestContext()) : phases)
   })
 }
 

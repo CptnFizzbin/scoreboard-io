@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest"
 
+import { createTestContext } from "./create-test-context.ts"
 import { wingspan } from "./wingspan.ts"
 
 const getPhaseNames = (round: number) => {
   const { phases } = wingspan
-  return (typeof phases === "function" ? phases(round) : phases).map(({ name }) => name)
+  return (typeof phases === "function" ? phases(round, createTestContext()) : phases).map(({ name }) => name)
 }
 
 describe("wingspan definition", () => {
@@ -20,7 +21,7 @@ describe("wingspan definition", () => {
   it("passes the first player tag along each round", () => {
     const players = ["Alice", "Bob", "Carol"].map((name) => ({ id: crypto.randomUUID(), name }))
     const taggedNames = [1, 2, 3, 4].map((round) => {
-      const tags = wingspan.tagPlayers?.({ round, playerCount: players.length, players }) ?? {}
+      const tags = wingspan.tagPlayers?.({ ...createTestContext({ round }), players }) ?? {}
       return players.filter(({ id }) => tags[id]?.includes("First Player")).map(({ name }) => name)
     })
 
