@@ -11,7 +11,7 @@ definition, so adding a game does not need its own store, routes or components.
 | [`src/games/features/`](../src/games/features) | Behaviour that games can share, such as a dealer |
 | [`src/games/index.ts`](../src/games/index.ts) | The index of games |
 | [`src/games/definitions/`](../src/games/definitions) | One file per game |
-| [`src/games/engine/`](../src/games/engine) | Runs definitions and saves games |
+| [`src/engine/`](../src/engine) | Runs definitions and saves games |
 | [`src/games/screen/`](../src/games/screen) | The pages every game uses |
 | [`src/games/index.test.ts`](../src/games/index.test.ts) | Checks every game in the index |
 
@@ -235,8 +235,8 @@ The engine stores what players enter and the current position. Everything else i
 - `steps`: what was entered in each phase or on the screens after it: counter changes, added and removed players, and
   the game's and features' actions.
 
-[`saved-game.types.ts`](../src/games/engine/saved-game.types.ts) has the exact shape.
-[`replay.ts`](../src/games/engine/replay.ts) turns it into everything the pages show, by running the steps up to the
+[`saved-game.types.ts`](../src/engine/saved-game.types.ts) has the exact shape.
+[`replay.ts`](../src/engine/replay.ts) turns it into everything the pages show, by running the steps up to the
 current position from the start. It adds the standard events and each event's `context` as it goes. Correcting an old
 value therefore corrects everything after it.
 

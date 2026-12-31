@@ -4,9 +4,9 @@ import { Button, Dialog, DialogActions, DialogContent, Stack, Typography } from 
 import type { FC } from "react"
 import { useState } from "react"
 
-import { useGameDispatch } from "@/games/engine/game-store.ts"
-import { isLastRound } from "@/games/engine/replay.ts"
-import { startNewGame } from "@/games/engine/saved-game.actions.ts"
+import { useGameDispatch } from "@/engine/game-store.ts"
+import { isLastRound } from "@/engine/replay.ts"
+import { startNewGame } from "@/engine/saved-game.actions.ts"
 
 import { useActiveGame } from "./game-context.ts"
 

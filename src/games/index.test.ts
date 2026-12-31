@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
+import { getBehaviours } from "@/engine/replay.ts"
+
 import { createTestContext, createTestPlayers } from "./create-test-context.ts"
-import { getBehaviours } from "./engine/replay.ts"
 import type { AnyGameDefinition, GameContext, GameBehaviour, PhaseDefinition } from "./game-definition.types.ts"
 import * as gameEvents from "./game-events.ts"
 import { games } from "./index.ts"

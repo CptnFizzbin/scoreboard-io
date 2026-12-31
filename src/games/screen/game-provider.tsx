@@ -3,16 +3,16 @@ import { useMemo } from "react"
 import { Provider } from "react-redux"
 import { PersistGate } from "redux-persist/integration/react"
 
-import { getGameStore, useGameDispatch, useGameSelector } from "@/games/engine/game-store.ts"
+import { getGameStore, useGameDispatch, useGameSelector } from "@/engine/game-store.ts"
 import {
   canAddPlayer,
   getActivePlayers,
   getBlockingMessage,
   hasEnoughPlayers,
   replay,
-} from "@/games/engine/replay.ts"
-import { goBack, goNext } from "@/games/engine/saved-game.actions.ts"
-import { canGoBack } from "@/games/engine/saved-game.reducer.ts"
+} from "@/engine/replay.ts"
+import { goBack, goNext } from "@/engine/saved-game.actions.ts"
+import { canGoBack } from "@/engine/saved-game.reducer.ts"
 import type { AnyGameDefinition, GameNavigation } from "@/games/game-definition.types.ts"
 import { createLeaderboard } from "@/lib/leaderboard.ts"
 

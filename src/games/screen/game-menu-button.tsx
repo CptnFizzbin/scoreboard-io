@@ -8,9 +8,9 @@ import { useNavigate } from "@tanstack/react-router"
 import type { FC } from "react"
 import { useState } from "react"
 
-import { useGameDispatch } from "@/games/engine/game-store.ts"
-import { getTableActions } from "@/games/engine/replay.ts"
-import { runAction, startNewGame } from "@/games/engine/saved-game.actions.ts"
+import { useGameDispatch } from "@/engine/game-store.ts"
+import { getTableActions } from "@/engine/replay.ts"
+import { runAction, startNewGame } from "@/engine/saved-game.actions.ts"
 
 import { useGame } from "./game-context.ts"
 

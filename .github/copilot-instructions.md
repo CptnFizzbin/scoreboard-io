@@ -49,9 +49,9 @@ src/
 │   ├── redux/           # Redux utilities
 │   ├── tanstack-query/  # React Query setup
 │   └── tanstack-router/ # Router configuration
-├── games/               # Game definitions and the engine that runs them
+├── engine/              # Runs game definitions and saves games
+├── games/               # Game definitions and the pages that show them
 │   ├── definitions/     # One file per game
-│   ├── engine/          # Runs definitions and saves games
 │   ├── features/        # Behaviour shared by games, such as a dealer
 │   └── screen/          # Pages every game uses
 ├── lib/                 # Shared helpers
