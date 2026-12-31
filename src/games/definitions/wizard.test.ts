@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 
 import { createTestContext } from "@/games/create-test-context.ts"
-import { calcRoundScore } from "@/games/wizard/score/calc-round-score.ts"
 
 import { wizard } from "./wizard.ts"
 
@@ -10,10 +9,10 @@ const phases = typeof wizard.phases === "function" ? wizard.phases(5, context) :
 const [, play] = phases
 
 describe("wizard definition", () => {
-  it.each([[0, 0], [3, 3], [1, 4], [4, 1]])(
-    "scores a bid of %i with %i tricks like the existing game",
-    (bid, tricks) => {
-      expect(wizard.score?.({ bid, tricks }, context)).toBe(calcRoundScore(bid, tricks))
+  it.each([[0, 0, 20], [3, 3, 50], [1, 4, -30], [4, 1, -30]])(
+    "scores a bid of %i with %i tricks as %i",
+    (bid, tricks, points) => {
+      expect(wizard.score?.({ bid, tricks }, context)).toBe(points)
     },
   )
 

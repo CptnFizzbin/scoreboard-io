@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { createTestContext, createTestPlayers } from "./create-test-context.ts"
+import { getBehaviours } from "./engine/replay.ts"
 import type { AnyGameDefinition, GameContext, GameBehaviour, PhaseDefinition } from "./game-definition.types.ts"
 import * as gameEvents from "./game-events.ts"
 import { games } from "./index.ts"
@@ -12,10 +13,6 @@ const duplicates = (ids: string[]) =>
 
 const getInitialState = ({ reducer }: GameBehaviour): unknown =>
   reducer?.(undefined, { type: "init" })
-
-/** The game itself, followed by its features. */
-const getBehaviours = (definition: AnyGameDefinition): GameBehaviour[] =>
-  [definition, ...(definition.features ?? [])]
 
 function getRoundCount({ rounds }: AnyGameDefinition, context: GameContext) {
   if (rounds === "endless") return ENDLESS_ROUNDS_CHECKED

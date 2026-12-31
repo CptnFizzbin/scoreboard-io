@@ -1,11 +1,8 @@
 # Game definitions
 
 A game definition describes a game's scorecard: its rounds, the phases in each round, and the counters players fill in.
-Games that need more can add shared features, or their own state and a reducer. One shared engine will run every
-definition, so adding a game will not need its own store, routes or components.
-
-**Status:** the interfaces, index and definitions exist. The engine does not, so the app still runs the custom code in
-`src/games/wizard/` and `src/games/scorecard/`.
+Games that need more can add shared features, or their own state and a reducer. One shared engine runs every
+definition, so adding a game does not need its own store, routes or components.
 
 | File | Contents |
 | --- | --- |
@@ -14,6 +11,8 @@ definition, so adding a game will not need its own store, routes or components.
 | [`src/games/features/`](../src/games/features) | Behaviour that games can share, such as a dealer |
 | [`src/games/index.ts`](../src/games/index.ts) | The index of games |
 | [`src/games/definitions/`](../src/games/definitions) | One file per game |
+| [`src/games/engine/`](../src/games/engine) | Runs definitions and saves games |
+| [`src/games/screen/`](../src/games/screen) | The pages every game uses |
 | [`src/games/index.test.ts`](../src/games/index.test.ts) | Checks every game in the index |
 
 ## Structure
@@ -149,15 +148,17 @@ The engine sends these actions, exported from `game-events.ts`:
 | `playerAdded` | A player joins after the game has started |
 | `playerRemoved` | A player is about to be removed after the game has started |
 
-Every payload has a `context` with the round number, players and counter values at that moment.
+Every payload has a `context` with the round number, players and counter values at that moment. Counters have no values
+yet in `gameStarted` and `roundStarted`, because a round's phases can depend on the state those events set.
 
 Repeated changes to a counter in the same phase are replayed as one `counterChanged` event with the final value. A
 reducer should use the value, not count the events.
 
 ### Actions
 
-- `playerActions` are buttons for each player. They appear on the players page, like Wizard's current "Make Dealer"
-  button. Their payload is `PlayerEventPayload`, which adds the `playerId`.
+- `playerActions` are buttons for each player. They appear on the players page, like Wizard's "Make Dealer" button,
+  except when pressing them would not change any state. Their payload is `PlayerEventPayload`, which adds the
+  `playerId`.
 - `tableActions` are buttons for the whole table. They appear in the game's menu. Their payload is `GameEventPayload`.
 - The engine calls the action creator with the payload and passes the result to the reducer.
 - Action types must not match another action or a standard event, so prefix them with the id of the game or
@@ -212,10 +213,10 @@ To add a feature, export a `GameFeature` from a new file in `src/games/features/
 
 - Players can be added or removed at any time, up to `players.max`. Below `players.min` the game asks for more
   players instead of showing the scorecard.
-- An added player takes part from the phase they joined in. They have no values for earlier rounds and score 0 for them,
-  whatever `score` would return.
-- A removed player disappears from the standings and the history. Events sent before then are still replayed, so the
-  game's state for earlier rounds does not change.
+- An added player takes part from the start of the round they joined in, or from the next round if they join after it
+  has ended. They have no values for earlier rounds and score 0 for them, whatever `score` would return.
+- A removed player disappears from every round. Events sent before then are still replayed, so the game's state for
+  earlier rounds does not change. After going back to one, its totals still include the removed player's values.
 - A `rounds` function is recalculated when the player count changes. If the game is already past the new count, it
   ends after the current round.
 
@@ -223,44 +224,33 @@ To add a feature, export a `GameFeature` from a new file in `src/games/features/
 
 The game ends when its rounds run out, and the final standings are shown.
 
-## Engine requirements
+## How the engine works
 
 ### State
 
 The engine stores what players enter and the current position. Everything else is calculated:
 
-```ts
-interface SavedGame {
-  version: number
-  /** Everyone who has played, including removed players */
-  players: Player[]
-  /** Later changes are in `steps` */
-  startingPlayerIds: UUID[]
-  position: { round: number; step: number | "results" } | "finished"
-  steps: {
-    round: number
-    /** A phase's id, or "results" */
-    phaseId: string
-    /** Counter changes, added and removed players, and the game's and features' actions, in order */
-    events: { type: string; payload: object }[]
-  }[]
-}
-```
+- `startingPlayerIds`: who the game started with.
+- `position`: the round, and either a phase's index, `"results"` or `"finished"`.
+- `steps`: what was entered in each phase or on the screens after it: counter changes, added and removed players, and
+  the game's and features' actions.
 
-Stored payloads leave out `context`, which the engine adds again on replay. The other standard events are not stored,
-because the engine sends them again as it replays the steps. Counter values, state and scores all come from that
-replay, so correcting an old value corrects everything after it.
+[`saved-game.types.ts`](../src/games/engine/saved-game.types.ts) has the exact shape.
+[`replay.ts`](../src/games/engine/replay.ts) turns it into everything the pages show, by running the steps up to the
+current position from the start. It adds the standard events and each event's `context` as it goes. Correcting an old
+value therefore corrects everything after it.
 
 ### Saved games
 
 Each game keeps one save in the browser, with its own player list. A save is discarded when its version differs from
-the definition's `version`. Saves from the current custom Wizard and Scorecard code are discarded too.
+the definition's `version`. This also discards saves from before the engine existed.
 
 Change `version` whenever saved values may no longer fit, such as when a counter id changes or phases are reordered.
 
 ### Pages
 
-`/games/$gameId` and `/games/$gameId/players` serve every game. The home screen builds its buttons from the index.
+`/games/$game` and `/games/$game/players` serve every game. The home screen builds its buttons from the index.
+Games with a single round do not show a round number.
 
 ## Future work
 
