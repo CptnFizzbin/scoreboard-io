@@ -16,4 +16,14 @@ describe("wingspan definition", () => {
     expect(wingspan.rounds).toBe(4)
     expect(getPhaseNames(4)).toEqual(["Round Goal", "Final Scoring"])
   })
+
+  it("passes the first player tag along each round", () => {
+    const players = ["Alice", "Bob", "Carol"].map((name) => ({ id: crypto.randomUUID(), name }))
+    const taggedNames = [1, 2, 3, 4].map((round) => {
+      const tags = wingspan.tagPlayers?.({ round, playerCount: players.length, players }) ?? {}
+      return players.filter(({ id }) => tags[id]?.includes("First Player")).map(({ name }) => name)
+    })
+
+    expect(taggedNames).toEqual([["Alice"], ["Bob"], ["Carol"], ["Alice"]])
+  })
 })

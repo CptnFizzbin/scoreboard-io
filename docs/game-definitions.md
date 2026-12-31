@@ -106,6 +106,13 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 - With `dealer: true`, the dealer moves to the next player each round, in the order players were added.
 - The dealer is stored per round, so going back also restores the dealer.
 
+### Player tags
+
+- `tagPlayers` returns labels to show beside players' names, such as "First Player" in Wingspan. It receives the round
+  number and the players in the order they were added, and is called again whenever either changes.
+- Tags are only displayed. They are not stored and do not affect scores.
+- Tags cannot be moved by hand. Use `dealer` when players need to choose who starts with the role.
+
 ### Players
 
 - Players can be added or removed at any time, up to `players.max`. Below `players.min` the game asks for more

@@ -30,6 +30,10 @@ export const wingspan: GameDefinition = {
   name: "Wingspan",
   version: 1,
   players: { min: 1, max: 5 },
+  tagPlayers: ({ round, players }) => {
+    const firstPlayer = players[(round - 1) % players.length]
+    return { [firstPlayer.id]: ["First Player"] }
+  },
   rounds: LAST_ROUND,
   phases: (round) => round === LAST_ROUND ? [roundGoal, finalScoring] : [roundGoal],
 }

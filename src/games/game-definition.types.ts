@@ -1,3 +1,5 @@
+import type { UUID } from "@/lib/uuid.ts"
+
 /** One player's counter values for one round, keyed by counter id. */
 export type CounterValues = Record<string, number>
 
@@ -11,6 +13,14 @@ export interface PhaseContext extends GameContext {
   /** Sums a counter's current-round values across all players. */
   total: (counterId: string) => number
 }
+
+export interface TagContext extends GameContext {
+  /** In the order they were added. */
+  players: { id: UUID; name: string }[]
+}
+
+/** Labels by player id. Players without tags can be left out. */
+export type PlayerTags = Record<UUID, string[]>
 
 export type CounterLimit = number | ((context: GameContext) => number)
 
@@ -63,6 +73,8 @@ export interface GameDefinition {
   }
   /** Tracks a dealer, who changes every round. Defaults to false. */
   dealer?: boolean
+  /** Returns labels to show beside players' names, such as "First Player". */
+  tagPlayers?: (context: TagContext) => PlayerTags
   /** Which total score wins. Defaults to `"highest"`. */
   winner?: "highest" | "lowest"
   /** How many rounds are played. */
