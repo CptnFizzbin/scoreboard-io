@@ -1,4 +1,6 @@
 import type { GameDefinition, PhaseDefinition } from "@/games/game-definition.types.ts"
+import type { RotatingRoleState } from "@/games/rotating-role.ts"
+import { rotatingRole } from "@/games/rotating-role.ts"
 
 const LAST_ROUND = 4
 
@@ -6,6 +8,7 @@ const LAST_ROUND = 4
 const MAX_GOAL_POINTS = 7
 
 const roundGoal: PhaseDefinition = {
+  id: "roundGoal",
   name: "Round Goal",
   endLabel: "End Round",
   counters: [
@@ -14,6 +17,7 @@ const roundGoal: PhaseDefinition = {
 }
 
 const finalScoring: PhaseDefinition = {
+  id: "finalScoring",
   name: "Final Scoring",
   endLabel: "Finish Game",
   counters: [
@@ -25,15 +29,12 @@ const finalScoring: PhaseDefinition = {
   ],
 }
 
-export const wingspan: GameDefinition = {
+export const wingspan: GameDefinition<RotatingRoleState, "assignRole"> = {
   id: "wingspan",
   name: "Wingspan",
   version: 1,
   players: { min: 1, max: 5 },
-  tagPlayers: ({ round, players }) => {
-    const firstPlayer = players[(round - 1) % players.length]
-    return { [firstPlayer.id]: ["First Player"] }
-  },
+  ...rotatingRole({ tag: "First Player", assignLabel: "Make First Player" }),
   rounds: LAST_ROUND,
   phases: (round) => round === LAST_ROUND ? [roundGoal, finalScoring] : [roundGoal],
 }

@@ -8,6 +8,7 @@ export const scorecard: GameDefinition = {
   rounds: 1,
   phases: [
     {
+      id: "scoring",
       name: "Scoring",
       counters: [{ id: "score", label: "Score", entry: true }],
     },

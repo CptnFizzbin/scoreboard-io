@@ -1,7 +1,8 @@
 # Game definitions
 
 A game definition describes a game's scorecard: its rounds, the phases in each round, and the counters players fill in.
-One shared engine will read these definitions, so adding a game will not need its own reducer, routes or components.
+Games that need more can add their own state and a reducer. One shared engine will run every definition, so adding a
+game will not need its own store, routes or components.
 
 **Status:** the interfaces, index and definitions exist. The engine does not, so the app still runs the custom code in
 `src/games/wizard/` and `src/games/scorecard/`.
@@ -9,6 +10,7 @@ One shared engine will read these definitions, so adding a game will not need it
 | File | Contents |
 | --- | --- |
 | [`src/games/game-definition.types.ts`](../src/games/game-definition.types.ts) | The interfaces, with every field and its default |
+| [`src/games/rotating-role.ts`](../src/games/rotating-role.ts) | Shared state and reducer for a role that passes around the table, such as dealer |
 | [`src/games/index.ts`](../src/games/index.ts) | The index of games |
 | [`src/games/definitions/`](../src/games/definitions) | One file per game |
 | [`src/games/index.test.ts`](../src/games/index.test.ts) | Checks every game in the index |
@@ -17,10 +19,15 @@ One shared engine will read these definitions, so adding a game will not need it
 
 ```txt
 GameDefinition
+├── initialState, reducer                the game's own state (optional)
+├── playerActions, tableActions          buttons that send events to the reducer (optional)
 ├── rounds: RoundCount                   how many rounds are played
 └── phases: RoundPhases                  the phases of each round, played in order
     └── counters: CounterDefinition[]    one of each per player
 ```
+
+The engine owns the counter values and the current round and phase. A game owns only its `state`, and only its reducer
+can change that. Every other function in a definition is read-only.
 
 The smallest useful game has one phase per round:
 
@@ -34,6 +41,7 @@ export const golf: GameDefinition = {
   rounds: 18,
   phases: [
     {
+      id: "hole",
       name: "Hole",
       endLabel: "Next Hole",
       counters: [{ id: "strokes", label: "Strokes", min: 1, initial: 1 }],
@@ -64,7 +72,7 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 - Every counter appears once per player.
 - `steps` lists the amounts its buttons add and subtract: `[1, 5]` gives −5, −1, +1 and +5.
 - A change that would pass `min` or `max` stops at the limit. This includes amounts typed into an `entry` box.
-- `min` and `max` can depend on the round number and player count. If a limit changes later, values already entered
+- `min` and `max` can depend on the round number, player count and game state. If a limit changes later, values already entered
   stay as they are until someone changes them.
 - Counters start each round at `initial`.
 
@@ -78,7 +86,7 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 
 ### Rounds
 
-- `rounds` is a number, a function of the player count, or `"endless"`. Function results are rounded down.
+- `rounds` is a number, a function of the player count and game state, or `"endless"`. Function results are rounded down.
 - `phases` is a list used for every round, or a function that takes the round number, starting at 1, and returns that
   round's phases. The function is called again when going back, so it should return the same phases for the same round.
 - With `results: true`, a results screen follows the last phase of every round, showing round points, totals and a
@@ -86,8 +94,8 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 
 ### Scoring
 
-- `score` turns one player's counter values into their points for the round. It also receives the round number, for
-  games whose rounds score differently. Without it, the points are the sum of that player's counters.
+- `score` turns one player's counter values into their points for the round. It also receives the round number, and the
+  game's state as it was when the round ended. Without it, the points are the sum of that player's counters.
 - A round counts towards the totals once its last phase has ended. A phase without `endLabel` counts live.
 - Scores are never stored. They are always calculated from the entered values, so correcting an old value corrects
   every total after it.
@@ -95,53 +103,79 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 
 ### Game state
 
-Every function in a definition can read and write the game's own state, for anything the counters don't cover. It is one
-JSON object per game, shared by all rounds and players. The functions are on the context argument, or on the second
-argument of `phases`:
+A game can keep its own state for anything the counters don't cover. Wizard uses it to track the dealer.
 
-```ts
-validate: ({ total, setState }) => {
-  setState("carriedOver", 10 - total("won"))
-  return null
-},
-summary: ({ getState }) => `Carried over: ${getState("carriedOver") ?? 0}`,
-```
+- `initialState` is the state of a new game. It must be plain JSON data.
+- `reducer` receives the current state, an event and the current round, players and counter values. It returns the next
+  state, or the same state for events it doesn't care about.
+- Other functions, such as `max`, `summary` and `score`, can read the state from their context.
+- The engine rebuilds the state by replaying events, so a reducer must always give the same result for the same input.
+  It cannot use random numbers or the current time.
 
-- `getState(key)` returns `undefined` until the key is set. Its type is any JSON value, so check it before using it as
-  a specific type.
-- `setState(key, value)` replaces the key's value. Setting an equal value changes nothing.
-- Writes are applied after the function returns, but later `getState` calls in the same function see them.
-- The engine can call any function repeatedly, for example every time the screen updates. Write values that come out the
-  same each time. Adding to the previous value would count too many times.
-- State is not kept per round, so going back does not undo it. For a value that differs by round, include the round
-  number in the key.
-- State is part of the save. Starting a new game clears it.
+### Events
+
+| Event | Sent when |
+| --- | --- |
+| `gameStarted` | A new game first has enough players |
+| `roundStarted` | A round begins, before its first phase |
+| `phaseStarted` | A phase begins |
+| `counterChanged` | A player's counter changes |
+| `phaseEnded` | A phase ends, after `validate` has passed |
+| `roundEnded` | A round's last phase has ended, before the results screen |
+| `playerAdded` | A player joins after the game has started |
+| `playerRemoved` | A player is about to be removed after the game has started |
+
+Repeated changes to a counter in the same phase are replayed as one `counterChanged` event with the final value. A
+reducer should use the value, not count the events.
+
+### Actions
+
+- `playerActions` are buttons for each player. Their event includes the `playerId`. They appear on the players page,
+  like Wizard's current "Make Dealer" button.
+- `tableActions` are buttons for the whole table. They appear in the game's menu.
+- Pressing one sends an event with the action's `type` to the reducer.
+
+### Navigation
+
+Every game uses the same `GameNavigation` interface: the current round and phase, `next` and `back`.
+
+- `next` ends the current phase and moves to the next phase, results screen, round or the final standings. If
+  `validate` returns a message, `next` returns that message and nothing changes.
+- A game cannot move between phases itself, but `rounds` and `phases` can depend on its state.
 
 ### Going back
 
-- A Back button moves one step at a time and crosses into the previous round, for example
+- `back` moves one step at a time and crosses into the previous round, for example
   Round 5 Bidding → Round 4 Results → Round 4 Play. It also works from the final standings.
-- Nothing is erased. Values already entered for later steps are still there on return.
+- Nothing is erased. Values and actions already entered for later steps are still there on return.
+- The game's state is rebuilt for the step being shown, by replaying the events up to it.
 - Only rounds completed before the current position count towards the totals.
-
-### Dealer
-
-- With `dealer: true`, the dealer moves to the next player each round, in the order players were added.
-- The dealer is stored per round, so going back also restores the dealer.
 
 ### Player tags
 
-- `tagPlayers` returns labels to show beside players' names, such as "First Player" in Wingspan. It receives the round
-  number and the players in the order they were added.
-- Tags are only displayed. They are not stored and do not affect scores.
-- Tags cannot be moved by hand. Use `dealer` when players need to choose who starts with the role.
+`tagPlayers` returns labels to show beside players' names, such as "Dealer". Tags are only displayed and do not affect
+scores.
+
+### Rotating roles
+
+`rotatingRole` provides the state, reducer, action and tag for a role that passes to the next player each round, in the
+order players were added:
+
+```ts
+...rotatingRole({ tag: "Dealer", assignLabel: "Make Dealer" }),
+```
+
+The role starts with the first player and can be given to anyone by hand. If its holder is removed, it passes to the
+next player. A game that needs other state as well must write its own reducer.
 
 ### Players
 
 - Players can be added or removed at any time, up to `players.max`. Below `players.min` the game asks for more
   players instead of showing the scorecard.
-- An added player has no values for earlier rounds and scores 0 for them, whatever `score` would return.
-- A removed player disappears from the standings and the history.
+- An added player takes part from the phase they joined in. They have no values for earlier rounds and score 0 for them,
+  whatever `score` would return.
+- A removed player disappears from the standings and the history. Events sent before then are still replayed, so the
+  game's state for earlier rounds does not change.
 - A `rounds` function is recalculated when the player count changes. If the game is already past the new count, it
   ends after the current round.
 
@@ -153,21 +187,28 @@ The game ends when its rounds run out, and the final standings are shown.
 
 ### State
 
-The engine stores what players enter, the current position, and the game's own state:
+The engine stores what players enter and the current position. Everything else is calculated:
 
 ```ts
-interface GameState {
-  players: { id: UUID; name: string }[]
-  /** `step` is a phase's index within the round */
+interface SavedGame {
+  version: number
+  /** Everyone who has played, including removed players */
+  players: Player[]
+  /** Later changes are in `steps` */
+  startingPlayerIds: UUID[]
   position: { round: number; step: number | "results" } | "finished"
-  rounds: {
-    dealer: UUID | null
-    values: Record<UUID, CounterValues>
+  steps: {
+    round: number
+    /** A phase's id, or "results" */
+    phaseId: string
+    /** Counter changes, added and removed players, and the game's own actions, in order */
+    events: GameEvent[]
   }[]
-  /** Read and written with `getState` and `setState` */
-  custom: Record<string, JsonValue>
 }
 ```
+
+The other standard events are not stored, because the engine sends them again as it replays the steps. Counter values,
+the game's state and scores all come from that replay, so correcting an old value corrects everything after it.
 
 ### Saved games
 
@@ -182,8 +223,8 @@ Change `version` whenever saved values may no longer fit, such as when a counter
 
 ## Future work
 
-- A history page with editable values for past rounds. Calculating scores from stored values already supports this.
+- A history page with editable values for past rounds. Replaying corrected events already supports this.
 - Ending a game on a condition, such as the first player to reach 500.
 - Counters shared by the whole table or by a team.
-- Other dealer rotations.
+- Action buttons on the scorecard itself, for actions used in every round.
 - Tiebreakers, such as the most unused food in Wingspan.
