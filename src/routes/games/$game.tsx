@@ -1,8 +1,8 @@
 import { Typography } from "@mui/material"
 import { createFileRoute, notFound, Outlet } from "@tanstack/react-router"
 
-import { games } from "@/games/index.ts"
-import { GameProvider } from "@/games/screen/game-provider.tsx"
+import { GameProvider } from "@/engine/screen/game-provider.tsx"
+import { games } from "@/games/registry.ts"
 
 export const Route = createFileRoute("/games/$game")({
   loader: ({ params }) => {

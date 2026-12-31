@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest"
 
+import { createTestContext, createTestPlayers } from "@/engine/create-test-context.ts"
 import { getBehaviours } from "@/engine/replay.ts"
 import type { AnyGameDefinition, GameContext, GameBehaviour, PhaseDefinition } from "@/engine/schema/game-definition.types.ts"
 import * as gameEvents from "@/engine/schema/game-events.ts"
 
-import { createTestContext, createTestPlayers } from "./create-test-context.ts"
-import { games } from "./index.ts"
+import { games } from "./registry.ts"
 
 const ENDLESS_ROUNDS_CHECKED = 20
 
@@ -35,7 +35,7 @@ function getGames(definition: AnyGameDefinition): PhaseDefinition[][][] {
 
 const getRounds = (definition: AnyGameDefinition) => getGames(definition).flat()
 
-describe("game index", () => {
+describe("game registry", () => {
   it("has unique game ids", () => {
     expect(duplicates(games.map((game) => game.id))).toEqual([])
   })

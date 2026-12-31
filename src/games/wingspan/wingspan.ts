@@ -1,5 +1,5 @@
+import { firstPlayer } from "@/engine/features/first-player.ts"
 import type { GameDefinition, PhaseDefinition } from "@/engine/schema/game-definition.types.ts"
-import { firstPlayer } from "@/games/features/first-player.ts"
 
 const LAST_ROUND = 4
 

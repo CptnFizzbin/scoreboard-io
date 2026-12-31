@@ -1,4 +1,4 @@
-import type { CounterValues, PhaseContext, Player } from "@/engine/schema/game-definition.types.ts"
+import type { CounterValues, PhaseContext, Player } from "./schema/game-definition.types.ts"
 
 export const createTestPlayers = (count: number): Player[] =>
   Array.from({ length: count }, (_, index) => ({

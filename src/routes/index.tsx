@@ -2,7 +2,7 @@ import { Stack } from "@mui/material"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { ButtonLink } from "@/components/ui/button-link.tsx"
-import { games } from "@/games/index.ts"
+import { games } from "@/games/registry.ts"
 
 export const Route = createFileRoute("/")({
   component: RouteComponent,

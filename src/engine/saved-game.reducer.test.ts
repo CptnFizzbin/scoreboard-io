@@ -2,11 +2,11 @@ import type { UnknownAction } from "@reduxjs/toolkit"
 import { createAction, createReducer } from "@reduxjs/toolkit"
 import { describe, expect, it } from "vitest"
 
-import { createTestPlayers } from "@/games/create-test-context.ts"
-import { scorecard } from "@/games/definitions/scorecard.ts"
-import { wingspan } from "@/games/definitions/wingspan.ts"
-import { wizard } from "@/games/definitions/wizard.ts"
+import { scorecard } from "@/games/scorecard/scorecard.ts"
+import { wingspan } from "@/games/wingspan/wingspan.ts"
+import { wizard } from "@/games/wizard/wizard.ts"
 
+import { createTestPlayers } from "./create-test-context.ts"
 import { discardOtherVersions } from "./game-store.ts"
 import { canAddPlayer, getActivePlayers, getBlockingMessage, replay, wouldChangeState } from "./replay.ts"
 import {

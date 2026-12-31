@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import { createTestContext, createTestPlayers } from "@/engine/create-test-context.ts"
 import { playerRemoved, roundStarted } from "@/engine/schema/game-events.ts"
-import { createTestContext, createTestPlayers } from "@/games/create-test-context.ts"
 
 import { dealer } from "./dealer.ts"
 import { firstPlayer } from "./first-player.ts"

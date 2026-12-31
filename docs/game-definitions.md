@@ -8,12 +8,12 @@ definition, so adding a game does not need its own store, routes or components.
 | --- | --- |
 | [`src/engine/schema/game-definition.types.ts`](../src/engine/schema/game-definition.types.ts) | The interfaces, with every field and its default |
 | [`src/engine/schema/game-events.ts`](../src/engine/schema/game-events.ts) | The events the engine sends to reducers |
-| [`src/games/features/`](../src/games/features) | Behaviour that games can share, such as a dealer |
-| [`src/games/index.ts`](../src/games/index.ts) | The index of games |
-| [`src/games/definitions/`](../src/games/definitions) | One file per game |
+| [`src/engine/features/`](../src/engine/features) | Behaviour that games can share, such as a dealer |
+| [`src/games/registry.ts`](../src/games/registry.ts) | The list of games |
+| [`src/games/`](../src/games) | One folder per game |
 | [`src/engine/`](../src/engine) | Runs definitions and saves games |
-| [`src/games/screen/`](../src/games/screen) | The pages every game uses |
-| [`src/games/index.test.ts`](../src/games/index.test.ts) | Checks every game in the index |
+| [`src/engine/screen/`](../src/engine/screen) | The pages every game uses |
+| [`src/games/registry.test.ts`](../src/games/registry.test.ts) | Checks every game in the registry |
 
 ## Structure
 
@@ -57,13 +57,13 @@ When rounds differ, `phases` is a function of the round number:
 phases: (round) => round === 1 ? [draft, play] : [play],
 ```
 
-[`wizard.ts`](../src/games/definitions/wizard.ts) uses most of the format, and
-[`wingspan.ts`](../src/games/definitions/wingspan.ts) has a final round that differs from the others.
+[`wizard.ts`](../src/games/wizard/wizard.ts) uses most of the format, and
+[`wingspan.ts`](../src/games/wingspan/wingspan.ts) has a final round that differs from the others.
 
 ## Adding a game
 
-1. Create `src/games/definitions/<id>.ts`.
-2. Add it to the list in `src/games/index.ts`.
+1. Create `src/games/<id>/<id>.ts`.
+2. Add it to the list in `src/games/registry.ts`.
 3. Run `yarn test`.
 
 ## Behaviour
@@ -207,7 +207,7 @@ features: [dealer],
 Both current features are made with `rotatingRole`, which can make others. The role starts with the first player added
 and can be given to anyone by hand. If its holder is removed, it passes to the next player.
 
-To add a feature, export a `GameFeature` from a new file in `src/games/features/`.
+To add a feature, export a `GameFeature` from a new file in `src/engine/features/`.
 
 ### Players
 
@@ -249,7 +249,7 @@ Change `version` whenever saved values may no longer fit, such as when a counter
 
 ### Pages
 
-`/games/$game` and `/games/$game/players` serve every game. The home screen builds its buttons from the index.
+`/games/$game` and `/games/$game/players` serve every game. The home screen builds its buttons from the registry.
 Games with a single round do not show a round number.
 
 ## Future work

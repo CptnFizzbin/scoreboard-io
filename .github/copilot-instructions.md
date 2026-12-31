@@ -49,11 +49,11 @@ src/
 │   ├── redux/           # Redux utilities
 │   ├── tanstack-query/  # React Query setup
 │   └── tanstack-router/ # Router configuration
-├── engine/              # Runs game definitions and saves games
-├── games/               # Game definitions and the pages that show them
-│   ├── definitions/     # One file per game
-│   ├── features/        # Behaviour shared by games, such as a dealer
+├── engine/              # Everything games share: runs game definitions and saves games
+│   ├── features/        # Behaviour games can add, such as a dealer
+│   ├── schema/          # The interfaces and events of a game definition
 │   └── screen/          # Pages every game uses
+├── games/               # One folder per game, and the registry that lists them
 ├── lib/                 # Shared helpers
 ├── routes/              # TanStack Router routes
 ├── index.tsx            # App entry point
@@ -108,7 +108,7 @@ Example patterns:
 ### 5. **Component Organization**
 
 - Place reusable UI components in `src/components/ui/`
-- Games are described by definitions in `src/games/definitions/`, not custom components. See `docs/game-definitions.md`
+- Games are described by definitions in `src/games/`, not custom components. See `docs/game-definitions.md`
 
 ### 6. **Testing**
 
@@ -149,7 +149,7 @@ Use `@/` to import from src:
 
 ```typescript
 import { Button } from '@/components/ui/header';
-import { games } from '@/games/index.ts';
+import { games } from '@/games/registry.ts';
 ```
 
 ## TypeScript Configuration

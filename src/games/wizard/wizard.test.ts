@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { createTestContext } from "@/games/create-test-context.ts"
+import { createTestContext } from "@/engine/create-test-context.ts"
 
 import { wizard } from "./wizard.ts"
 

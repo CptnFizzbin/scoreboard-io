@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography"
 import { Link, useParams } from "@tanstack/react-router"
 import type { FC } from "react"
 
-import { games } from "@/games/index.ts"
+import { games } from "@/games/registry.ts"
 
 export const Header: FC = () => {
   const { game: gameId } = useParams({ strict: false })

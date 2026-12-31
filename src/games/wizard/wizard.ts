@@ -1,5 +1,5 @@
+import { dealer } from "@/engine/features/dealer.ts"
 import type { GameDefinition, PhaseContext, PhaseDefinition } from "@/engine/schema/game-definition.types.ts"
-import { dealer } from "@/games/features/dealer.ts"
 
 const CARDS_IN_DECK = 60
 
