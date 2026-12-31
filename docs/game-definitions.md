@@ -10,6 +10,7 @@ game will not need its own store, routes or components.
 | File | Contents |
 | --- | --- |
 | [`src/games/game-definition.types.ts`](../src/games/game-definition.types.ts) | The interfaces, with every field and its default |
+| [`src/games/game-events.ts`](../src/games/game-events.ts) | The events the engine sends to reducers |
 | [`src/games/rotating-role.ts`](../src/games/rotating-role.ts) | Shared state and reducer for a role that passes around the table, such as dealer |
 | [`src/games/index.ts`](../src/games/index.ts) | The index of games |
 | [`src/games/definitions/`](../src/games/definitions) | One file per game |
@@ -19,8 +20,8 @@ game will not need its own store, routes or components.
 
 ```txt
 GameDefinition
-├── initialState, reducer                the game's own state (optional)
-├── playerActions, tableActions          buttons that send events to the reducer (optional)
+├── reducer                              the game's own state (optional)
+├── playerActions, tableActions          buttons that dispatch actions to the reducer (optional)
 ├── rounds: RoundCount                   how many rounds are played
 └── phases: RoundPhases                  the phases of each round, played in order
     └── counters: CounterDefinition[]    one of each per player
@@ -103,16 +104,37 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 
 ### Game state
 
-A game can keep its own state for anything the counters don't cover. Wizard uses it to track the dealer.
+A game can keep its own state for anything the counters don't cover. Wizard uses it to track the dealer. The state
+belongs to a [Redux Toolkit](https://redux-toolkit.js.org) reducer, made with `createReducer` or `createSlice`:
 
-- `initialState` is the state of a new game. It must be plain JSON data.
-- `reducer` receives the current state, an event and the current round, players and counter values. It returns the next
-  state, or the same state for events it doesn't care about.
+```ts
+export const doubleRound = createAction<GameEventPayload>("example/doubleRound")
+
+const reducer = createReducer({ multiplier: 1 }, (builder) => {
+  builder.addCase(roundStarted, (state) => {
+    state.multiplier = 1
+  })
+  builder.addCase(doubleRound, (state) => {
+    state.multiplier *= 2
+  })
+})
+
+export const example: GameDefinition<{ multiplier: number }> = {
+  // ...
+  reducer,
+  tableActions: [{ action: doubleRound, label: "Double Round" }],
+  score: ({ points }, { state }) => points * state.multiplier,
+}
+```
+
+- The reducer's initial state is the state of a new game. State must be plain JSON data.
 - Other functions, such as `max`, `summary` and `score`, can read the state from their context.
 - The engine rebuilds the state by replaying events, so a reducer must always give the same result for the same input.
   It cannot use random numbers or the current time.
 
 ### Events
+
+The engine sends these actions, exported from `game-events.ts`:
 
 | Event | Sent when |
 | --- | --- |
@@ -125,15 +147,18 @@ A game can keep its own state for anything the counters don't cover. Wizard uses
 | `playerAdded` | A player joins after the game has started |
 | `playerRemoved` | A player is about to be removed after the game has started |
 
+Every payload has a `context` with the round number, players and counter values at that moment.
+
 Repeated changes to a counter in the same phase are replayed as one `counterChanged` event with the final value. A
 reducer should use the value, not count the events.
 
 ### Actions
 
-- `playerActions` are buttons for each player. Their event includes the `playerId`. They appear on the players page,
-  like Wizard's current "Make Dealer" button.
-- `tableActions` are buttons for the whole table. They appear in the game's menu.
-- Pressing one sends an event with the action's `type` to the reducer.
+- `playerActions` are buttons for each player. They appear on the players page, like Wizard's current "Make Dealer"
+  button. Their payload is `PlayerEventPayload`, which adds the `playerId`.
+- `tableActions` are buttons for the whole table. They appear in the game's menu. Their payload is `GameEventPayload`.
+- The engine calls the action creator with the payload and passes the result to the reducer.
+- Action types must not match another action or a standard event, so prefix them with the game's id.
 
 ### Navigation
 
@@ -202,13 +227,14 @@ interface SavedGame {
     /** A phase's id, or "results" */
     phaseId: string
     /** Counter changes, added and removed players, and the game's own actions, in order */
-    events: GameEvent[]
+    events: { type: string; payload: object }[]
   }[]
 }
 ```
 
-The other standard events are not stored, because the engine sends them again as it replays the steps. Counter values,
-the game's state and scores all come from that replay, so correcting an old value corrects everything after it.
+Stored payloads leave out `context`, which the engine adds again on replay. The other standard events are not stored,
+because the engine sends them again as it replays the steps. Counter values, the game's state and scores all come from
+that replay, so correcting an old value corrects everything after it.
 
 ### Saved games
 

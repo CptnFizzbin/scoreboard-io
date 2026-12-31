@@ -1,15 +1,37 @@
+import { createAction, createReducer } from "@reduxjs/toolkit"
+
 import type { UUID } from "@/lib/uuid.ts"
 
-import type { GameDefinition, Player } from "./game-definition.types.ts"
+import type { GameDefinition, Player, PlayerEventPayload } from "./game-definition.types.ts"
+import { playerRemoved, roundStarted } from "./game-events.ts"
 
 export interface RotatingRoleState {
   playerId: UUID | null
 }
 
-type RotatingRole = Required<Pick<
-  GameDefinition<RotatingRoleState, "assignRole">,
-  "initialState" | "reducer" | "playerActions" | "tagPlayers"
->>
+export const assignRole = createAction<PlayerEventPayload>("rotatingRole/assignRole")
+
+const initialState: RotatingRoleState = { playerId: null }
+
+export const rotatingRoleReducer = createReducer(initialState, (builder) => {
+  builder.addCase(roundStarted, (state, { payload }) => {
+    state.playerId = getPlayerAfter(payload.context.players, state.playerId)
+  })
+
+  builder.addCase(playerRemoved, (state, { payload }) => {
+    if (payload.playerId !== state.playerId) return
+
+    state.playerId = getPlayerAfter(payload.context.players, state.playerId)
+  })
+
+  builder.addCase(assignRole, (state, { payload }) => {
+    state.playerId = payload.playerId
+  })
+})
+
+type RotatingRole = Required<
+  Pick<GameDefinition<RotatingRoleState>, "reducer" | "playerActions" | "tagPlayers">
+>
 
 /**
  * Parts of a game definition for a role, such as dealer, that passes to the next
@@ -17,21 +39,8 @@ type RotatingRole = Required<Pick<
  */
 export function rotatingRole({ tag, assignLabel }: { tag: string; assignLabel: string }): RotatingRole {
   return {
-    initialState: { playerId: null },
-    reducer: (state, event, { players }) => {
-      switch (event.type) {
-        case "roundStarted":
-          return { playerId: getPlayerAfter(players, state.playerId) }
-        case "playerRemoved":
-          if (event.playerId !== state.playerId) return state
-          return { playerId: getPlayerAfter(players, state.playerId) }
-        case "assignRole":
-          return { playerId: event.playerId }
-        default:
-          return state
-      }
-    },
-    playerActions: [{ type: "assignRole", label: assignLabel }],
+    reducer: rotatingRoleReducer,
+    playerActions: [{ action: assignRole, label: assignLabel }],
     tagPlayers: ({ state }) => state.playerId ? { [state.playerId]: [tag] } : {},
   }
 }

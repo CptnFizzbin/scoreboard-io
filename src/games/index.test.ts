@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import { createTestContext, createTestPlayers } from "./create-test-context.ts"
-import type { AnyGameDefinition, GameContext, PhaseDefinition, StandardEvent } from "./game-definition.types.ts"
+import type { AnyGameDefinition, GameContext, PhaseDefinition } from "./game-definition.types.ts"
+import * as gameEvents from "./game-events.ts"
 import { games } from "./index.ts"
 
 const ENDLESS_ROUNDS_CHECKED = 20
@@ -9,16 +10,8 @@ const ENDLESS_ROUNDS_CHECKED = 20
 const duplicates = (ids: string[]) =>
   ids.filter((id, index) => ids.indexOf(id) !== index)
 
-const STANDARD_EVENTS: Record<StandardEvent["type"], true> = {
-  gameStarted: true,
-  roundStarted: true,
-  phaseStarted: true,
-  counterChanged: true,
-  phaseEnded: true,
-  roundEnded: true,
-  playerAdded: true,
-  playerRemoved: true,
-}
+const getInitialState = ({ reducer }: AnyGameDefinition): unknown =>
+  reducer?.(undefined, { type: "init" })
 
 function getRoundCount({ rounds }: AnyGameDefinition, context: GameContext) {
   if (rounds === "endless") return ENDLESS_ROUNDS_CHECKED
@@ -31,7 +24,7 @@ function getGames(definition: AnyGameDefinition): PhaseDefinition[][][] {
 
   return Array.from({ length: max - min + 1 }, (_, extraPlayers) => {
     const players = createTestPlayers(min + extraPlayers)
-    const context = createTestContext<unknown>({ state: definition.initialState, players })
+    const context = createTestContext<unknown>({ state: getInitialState(definition), players })
     const roundCount = getRoundCount(definition, context)
     return Array.from({ length: roundCount }, (_round, index) =>
       typeof phases === "function" ? phases(index + 1, context) : phases)
@@ -96,21 +89,17 @@ describe("game index", () => {
       }
     })
 
-    it("has a reducer and an initial state, or neither", () => {
-      const { initialState, reducer } = definition
-      expect(initialState === undefined).toBe(reducer === undefined)
-    })
-
     it("has an initial state that is plain JSON data", () => {
-      const state: unknown = definition.initialState ?? null
+      const state = getInitialState(definition) ?? null
       expect(JSON.parse(JSON.stringify(state))).toStrictEqual(state)
     })
 
-    it("has a reducer and unique event types for its actions", () => {
+    it("has a reducer and unique action types for its buttons", () => {
       const { playerActions = [], tableActions = [], reducer } = definition
-      const types = [...playerActions, ...tableActions].map((action) => String(action.type))
+      const types = [...playerActions, ...tableActions].map(({ action }) => action.type)
+      const eventTypes = Object.values(gameEvents).map((event) => event.type)
 
-      expect(duplicates([...Object.keys(STANDARD_EVENTS), ...types])).toEqual([])
+      expect(duplicates([...eventTypes, ...types])).toEqual([])
       expect(types.length > 0 && !reducer).toBe(false)
     })
   })

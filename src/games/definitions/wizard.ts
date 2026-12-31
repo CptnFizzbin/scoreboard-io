@@ -33,7 +33,7 @@ const play: PhaseDefinition = {
   },
 }
 
-export const wizard: GameDefinition<RotatingRoleState, "assignRole"> = {
+export const wizard: GameDefinition<RotatingRoleState> = {
   id: "wizard",
   name: "Wizard",
   version: 1,

@@ -1,3 +1,5 @@
+import type { ActionCreatorWithPayload, Reducer } from "@reduxjs/toolkit"
+
 import type { UUID } from "@/lib/uuid.ts"
 
 /** One player's counter values for one round, keyed by counter id. */
@@ -25,40 +27,21 @@ export interface PhaseContext<State = unknown> extends GameContext<State> {
   total: (counterId: string) => number
 }
 
-/** Events the engine sends to every game's reducer. */
-export type StandardEvent =
-  | { type: "gameStarted" }
-  | { type: "roundStarted" }
-  | { type: "phaseStarted"; phaseId: string }
-  | { type: "counterChanged"; playerId: UUID; counterId: string; value: number }
-  | { type: "phaseEnded"; phaseId: string }
-  | { type: "roundEnded" }
-  | { type: "playerAdded"; playerId: UUID }
-  /** Sent just before the player is removed, so the context still includes them. */
-  | { type: "playerRemoved"; playerId: UUID }
+/** What reducers know about the game when an event happens. */
+export type EventContext = Omit<PhaseContext, "state" | "total">
 
-export type GameEvent<PlayerAction extends string = never, TableAction extends string = never> =
-  | StandardEvent
-  | { type: PlayerAction; playerId: UUID }
-  | { type: TableAction }
+export interface GameEventPayload {
+  context: EventContext
+}
 
-/**
- * Returns the game's next state. It must give the same result for the same input,
- * because the engine replays events to rebuild the state.
- */
-export type GameReducer<
-  State,
-  PlayerAction extends string = never,
-  TableAction extends string = never,
-> = (
-  state: Readonly<State>,
-  event: GameEvent<PlayerAction, TableAction>,
-  context: Omit<PhaseContext, "state">,
-) => State
+export interface PlayerEventPayload extends GameEventPayload {
+  playerId: UUID
+}
 
-/** A button that sends an event of this type to the game's reducer. */
-export interface ActionDefinition<Action extends string> {
-  type: Action
+/** A button that dispatches an action to the game's reducer. */
+export interface ActionButton<Payload extends GameEventPayload> {
+  /** Made with Redux Toolkit's `createAction` or `createSlice`. */
+  action: ActionCreatorWithPayload<Payload>
   label: string
 }
 
@@ -108,11 +91,7 @@ export type RoundPhases<State = unknown> =
   | PhaseDefinition<State>[]
   | ((round: number, context: Omit<GameContext<State>, "round">) => PhaseDefinition<State>[])
 
-export interface GameDefinition<
-  State = unknown,
-  PlayerAction extends string = never,
-  TableAction extends string = never,
-> {
+export interface GameDefinition<State = unknown> {
   id: string
   name: string
   /** Changing this discards the game's existing save. */
@@ -123,13 +102,15 @@ export interface GameDefinition<
     max?: number
   }
 
-  /** Must be plain JSON data. Required when there is a reducer. */
-  initialState?: State
-  reducer?: GameReducer<State, PlayerAction, TableAction>
+  /**
+   * Handles the events in `game-events.ts` and the game's own actions. Its state must be plain
+   * JSON data, and it must be pure, because the engine replays events to rebuild the state.
+   */
+  reducer?: Reducer<State>
   /** Buttons for each player. */
-  playerActions?: ActionDefinition<PlayerAction>[]
+  playerActions?: ActionButton<PlayerEventPayload>[]
   /** Buttons for the whole table. */
-  tableActions?: ActionDefinition<TableAction>[]
+  tableActions?: ActionButton<GameEventPayload>[]
 
   /** How many rounds are played. */
   rounds: RoundCount<State>
@@ -145,9 +126,9 @@ export interface GameDefinition<
   tagPlayers?: (context: GameContext<State>) => PlayerTags
 }
 
-/** A definition whose state and actions are only known to the game itself. */
+/** A definition whose state type is only known to the game itself. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AnyGameDefinition = GameDefinition<any, any, any>
+export type AnyGameDefinition = GameDefinition<any>
 
 /** How screens move through any game. */
 export interface GameNavigation {

@@ -29,7 +29,7 @@ const finalScoring: PhaseDefinition = {
   ],
 }
 
-export const wingspan: GameDefinition<RotatingRoleState, "assignRole"> = {
+export const wingspan: GameDefinition<RotatingRoleState> = {
   id: "wingspan",
   name: "Wingspan",
   version: 1,
