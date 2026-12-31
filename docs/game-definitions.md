@@ -69,6 +69,8 @@ export const golf: GameDefinition = {
 
 - The `endLabel` button ends the phase. If `validate` returns a message, the phase stays open and the message is shown.
 - `show` lists counters from earlier phases of the same round to display read-only.
+- `summary` returns the line shown under the round number, such as Wizard's "Bidding 4 for 5". Without it, the line is
+  the phase's name. The results screen shows "Results" instead.
 - A phase without `endLabel` never ends, so it must be the last phase of the last round.
 
 ### Rounds
@@ -146,11 +148,6 @@ Change `version` whenever saved values may no longer fit, such as when a counter
 `load` uses a dynamic `import()` so that a definition is only downloaded when its game is opened. `manualChunks` in
 `vite.config.ts` currently puts all app code into one `main` chunk, which defeats this. The engine work needs to
 change that setting.
-
-### Open question
-
-Wizard's header currently shows "Bidding 4 for 5" (total bids for tricks available). The format has no way to describe
-this line, so the engine work must either add one or drop it.
 
 ## Future work
 

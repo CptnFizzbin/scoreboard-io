@@ -1,6 +1,9 @@
-import type { GameDefinition } from "@/games/game-definition.types.ts"
+import type { GameDefinition, PhaseContext } from "@/games/game-definition.types.ts"
 
 const CARDS_IN_DECK = 60
+
+const bidSummary = ({ round, total }: PhaseContext) =>
+  `Bidding ${total("bid")} for ${round}`
 
 export const wizard: GameDefinition = {
   id: "wizard",
@@ -18,6 +21,7 @@ export const wizard: GameDefinition = {
           counters: [
             { id: "bid", label: "Bid", min: 0, max: ({ round }) => round },
           ],
+          summary: bidSummary,
         },
         {
           name: "Play",
@@ -26,6 +30,7 @@ export const wizard: GameDefinition = {
             { id: "tricks", label: "Tricks", min: 0, max: ({ round }) => round },
           ],
           show: ["bid"],
+          summary: bidSummary,
           validate: ({ round, total }) => {
             const delta = total("tricks") - round
             if (delta === 0) return null

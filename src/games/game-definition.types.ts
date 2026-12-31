@@ -37,6 +37,8 @@ export interface PhaseDefinition {
   counters: CounterDefinition[]
   /** Ids of counters from earlier phases of the round, shown read-only. */
   show?: string[]
+  /** Text under the round number. Defaults to the phase's name. */
+  summary?: (context: PhaseContext) => string
   /** Returns a message to stop the phase from ending, or null to allow it. */
   validate?: (context: PhaseContext) => string | null
 }

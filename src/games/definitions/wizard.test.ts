@@ -23,4 +23,10 @@ describe("wizard definition", () => {
     const context = { round: 5, playerCount: 3, total: () => tricks }
     expect(play.validate?.(context)).toBe(message)
   })
+
+  it.each(round.phases)("summarises the bids during $name", ({ summary }) => {
+    const totals: Record<string, number> = { bid: 4, tricks: 2 }
+    const context = { round: 5, playerCount: 3, total: (id: string) => totals[id] }
+    expect(summary?.(context)).toBe("Bidding 4 for 5")
+  })
 })
