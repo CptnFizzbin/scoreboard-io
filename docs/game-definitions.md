@@ -48,7 +48,8 @@ When rounds differ, `phases` is a function of the round number:
 phases: (round) => round === 1 ? [draft, play] : [play],
 ```
 
-[`wizard.ts`](../src/games/definitions/wizard.ts) uses most of the format.
+[`wizard.ts`](../src/games/definitions/wizard.ts) uses most of the format, and
+[`wingspan.ts`](../src/games/definitions/wingspan.ts) has a final round that differs from the others.
 
 ## Adding a game
 
@@ -153,3 +154,4 @@ Change `version` whenever saved values may no longer fit, such as when a counter
 - Ending a game on a condition, such as the first player to reach 500.
 - Counters shared by the whole table or by a team.
 - Other dealer rotations.
+- Tiebreakers, such as the most unused food in Wingspan.
