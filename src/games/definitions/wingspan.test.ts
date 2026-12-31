@@ -4,7 +4,7 @@ import { createTestContext } from "@/games/create-test-context.ts"
 
 import { wingspan } from "./wingspan.ts"
 
-const context = createTestContext({ state: { playerId: null } })
+const context = createTestContext({ state: undefined })
 
 const getPhaseIds = (round: number) => {
   const { phases } = wingspan

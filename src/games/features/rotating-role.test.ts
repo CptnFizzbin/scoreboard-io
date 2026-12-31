@@ -1,19 +1,23 @@
 import { describe, expect, it } from "vitest"
 
-import { createTestContext, createTestPlayers } from "./create-test-context.ts"
-import { playerRemoved, roundStarted } from "./game-events.ts"
-import { assignRole, rotatingRole, rotatingRoleReducer } from "./rotating-role.ts"
+import { createTestContext, createTestPlayers } from "@/games/create-test-context.ts"
+import { playerRemoved, roundStarted } from "@/games/game-events.ts"
+
+import { dealer } from "./dealer.ts"
+import { firstPlayer } from "./first-player.ts"
 
 const players = createTestPlayers(3)
 const [alice, bob, carol] = players
 const context = createTestContext({ state: { playerId: null }, players })
 
+const { reducer, tagPlayers, playerActions: [{ action: makeDealer }] } = dealer
+
 describe("rotatingRole", () => {
   it("starts with the first player and passes along each round", () => {
     const holders: (string | null)[] = []
-    let state = rotatingRoleReducer(undefined, { type: "init" })
+    let state = reducer(undefined, { type: "init" })
     for (let round = 1; round <= 4; round++) {
-      state = rotatingRoleReducer(state, roundStarted({ context }))
+      state = reducer(state, roundStarted({ context }))
       holders.push(state.playerId)
     }
 
@@ -21,19 +25,23 @@ describe("rotatingRole", () => {
   })
 
   it("can be given to a player, then continues from them", () => {
-    const assigned = rotatingRoleReducer({ playerId: alice.id }, assignRole({ playerId: carol.id, context }))
+    const assigned = reducer({ playerId: alice.id }, makeDealer({ playerId: carol.id, context }))
     expect(assigned.playerId).toBe(carol.id)
-    expect(rotatingRoleReducer(assigned, roundStarted({ context })).playerId).toBe(alice.id)
+    expect(reducer(assigned, roundStarted({ context })).playerId).toBe(alice.id)
   })
 
   it("passes to the next player when its holder is removed", () => {
     const removeBob = playerRemoved({ playerId: bob.id, context })
-    expect(rotatingRoleReducer({ playerId: bob.id }, removeBob).playerId).toBe(carol.id)
-    expect(rotatingRoleReducer({ playerId: alice.id }, removeBob).playerId).toBe(alice.id)
+    expect(reducer({ playerId: bob.id }, removeBob).playerId).toBe(carol.id)
+    expect(reducer({ playerId: alice.id }, removeBob).playerId).toBe(alice.id)
+  })
+
+  it("only changes the role being assigned", () => {
+    const state = { playerId: alice.id }
+    expect(firstPlayer.reducer(state, makeDealer({ playerId: carol.id, context }))).toBe(state)
   })
 
   it("only tags the player with the role", () => {
-    const { tagPlayers } = rotatingRole({ tag: "Dealer", assignLabel: "Make Dealer" })
     expect(tagPlayers({ ...context, state: { playerId: bob.id } })).toEqual({ [bob.id]: ["Dealer"] })
     expect(tagPlayers(context)).toEqual({})
   })

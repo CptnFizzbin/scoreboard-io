@@ -5,7 +5,7 @@ import { calcRoundScore } from "@/games/wizard/score/calc-round-score.ts"
 
 import { wizard } from "./wizard.ts"
 
-const context = createTestContext({ state: { playerId: null }, round: 5 })
+const context = createTestContext({ state: undefined, round: 5 })
 const phases = typeof wizard.phases === "function" ? wizard.phases(5, context) : wizard.phases
 const [, play] = phases
 

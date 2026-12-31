@@ -1,8 +1,8 @@
 # Game definitions
 
 A game definition describes a game's scorecard: its rounds, the phases in each round, and the counters players fill in.
-Games that need more can add their own state and a reducer. One shared engine will run every definition, so adding a
-game will not need its own store, routes or components.
+Games that need more can add shared features, or their own state and a reducer. One shared engine will run every
+definition, so adding a game will not need its own store, routes or components.
 
 **Status:** the interfaces, index and definitions exist. The engine does not, so the app still runs the custom code in
 `src/games/wizard/` and `src/games/scorecard/`.
@@ -11,7 +11,7 @@ game will not need its own store, routes or components.
 | --- | --- |
 | [`src/games/game-definition.types.ts`](../src/games/game-definition.types.ts) | The interfaces, with every field and its default |
 | [`src/games/game-events.ts`](../src/games/game-events.ts) | The events the engine sends to reducers |
-| [`src/games/rotating-role.ts`](../src/games/rotating-role.ts) | Shared state and reducer for a role that passes around the table, such as dealer |
+| [`src/games/features/`](../src/games/features) | Behaviour that games can share, such as a dealer |
 | [`src/games/index.ts`](../src/games/index.ts) | The index of games |
 | [`src/games/definitions/`](../src/games/definitions) | One file per game |
 | [`src/games/index.test.ts`](../src/games/index.test.ts) | Checks every game in the index |
@@ -20,6 +20,7 @@ game will not need its own store, routes or components.
 
 ```txt
 GameDefinition
+├── features: GameFeature[]              shared behaviour, such as a dealer (optional)
 ├── reducer                              the game's own state (optional)
 ├── playerActions, tableActions          buttons that dispatch actions to the reducer (optional)
 ├── rounds: RoundCount                   how many rounds are played
@@ -73,8 +74,8 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 - Every counter appears once per player.
 - `steps` lists the amounts its buttons add and subtract: `[1, 5]` gives −5, −1, +1 and +5.
 - A change that would pass `min` or `max` stops at the limit. This includes amounts typed into an `entry` box.
-- `min` and `max` can depend on the round number, player count and game state. If a limit changes later, values already entered
-  stay as they are until someone changes them.
+- `min` and `max` can depend on the round number, player count and game state. If a limit changes later, values already
+  entered stay as they are until someone changes them.
 - Counters start each round at `initial`.
 
 ### Phases
@@ -87,7 +88,8 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 
 ### Rounds
 
-- `rounds` is a number, a function of the player count and game state, or `"endless"`. Function results are rounded down.
+- `rounds` is a number, a function of the player count and game state, or `"endless"`. Function results are rounded
+  down.
 - `phases` is a list used for every round, or a function that takes the round number, starting at 1, and returns that
   round's phases. The function is called again when going back, so it should return the same phases for the same round.
 - With `results: true`, a results screen follows the last phase of every round, showing round points, totals and a
@@ -104,8 +106,8 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 
 ### Game state
 
-A game can keep its own state for anything the counters don't cover. Wizard uses it to track the dealer. The state
-belongs to a [Redux Toolkit](https://redux-toolkit.js.org) reducer, made with `createReducer` or `createSlice`:
+A game can keep its own state for anything the counters and shared features don't cover. The state belongs to a [Redux
+Toolkit](https://redux-toolkit.js.org) reducer, made with `createReducer` or `createSlice`:
 
 ```ts
 export const doubleRound = createAction<GameEventPayload>("example/doubleRound")
@@ -158,7 +160,8 @@ reducer should use the value, not count the events.
   button. Their payload is `PlayerEventPayload`, which adds the `playerId`.
 - `tableActions` are buttons for the whole table. They appear in the game's menu. Their payload is `GameEventPayload`.
 - The engine calls the action creator with the payload and passes the result to the reducer.
-- Action types must not match another action or a standard event, so prefix them with the game's id.
+- Action types must not match another action or a standard event, so prefix them with the id of the game or
+  feature.
 
 ### Navigation
 
@@ -181,17 +184,29 @@ Every game uses the same `GameNavigation` interface: the current round and phase
 `tagPlayers` returns labels to show beside players' names, such as "Dealer". Tags are only displayed and do not affect
 scores.
 
-### Rotating roles
+### Features
 
-`rotatingRole` provides the state, reducer, action and tag for a role that passes to the next player each round, in the
-order players were added:
+`features` adds shared behaviour to a game:
 
 ```ts
-...rotatingRole({ tag: "Dealer", assignLabel: "Make Dealer" }),
+features: [dealer],
 ```
 
-The role starts with the first player and can be given to anyone by hand. If its holder is removed, it passes to the
-next player. A game that needs other state as well must write its own reducer.
+| Feature | Adds |
+| --- | --- |
+| `dealer` | A "Dealer" tag that passes to the next player each round, and a "Make Dealer" button |
+| `firstPlayer` | The same for a "First Player" tag |
+
+- A feature can have a reducer, action buttons and `tagPlayers`, which work the same as a game's own.
+- Each feature has its own state, separate from the game's and from other features'. Its functions receive that state
+  in their context. A game cannot read a feature's state.
+- Every reducer receives every event, including actions from other features and the game.
+- Buttons and tags appear in the order the features are listed, followed by the game's own.
+
+Both current features are made with `rotatingRole`, which can make others. The role starts with the first player added
+and can be given to anyone by hand. If its holder is removed, it passes to the next player.
+
+To add a feature, export a `GameFeature` from a new file in `src/games/features/`.
 
 ### Players
 
@@ -226,15 +241,15 @@ interface SavedGame {
     round: number
     /** A phase's id, or "results" */
     phaseId: string
-    /** Counter changes, added and removed players, and the game's own actions, in order */
+    /** Counter changes, added and removed players, and the game's and features' actions, in order */
     events: { type: string; payload: object }[]
   }[]
 }
 ```
 
 Stored payloads leave out `context`, which the engine adds again on replay. The other standard events are not stored,
-because the engine sends them again as it replays the steps. Counter values, the game's state and scores all come from
-that replay, so correcting an old value corrects everything after it.
+because the engine sends them again as it replays the steps. Counter values, state and scores all come from that
+replay, so correcting an old value corrects everything after it.
 
 ### Saved games
 

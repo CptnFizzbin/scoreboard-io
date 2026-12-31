@@ -16,8 +16,8 @@ export interface GameContext<State = unknown> {
   playerCount: number
   /** In the order they were added. */
   players: Player[]
-  /** The game's own state. Only its reducer can change it. */
-  state: Readonly<State>
+  /** The state of the game or feature being called. Only its reducer can change it. */
+  state: State
 }
 
 export interface PhaseContext<State = unknown> extends GameContext<State> {
@@ -91,7 +91,32 @@ export type RoundPhases<State = unknown> =
   | PhaseDefinition<State>[]
   | ((round: number, context: Omit<GameContext<State>, "round">) => PhaseDefinition<State>[])
 
-export interface GameDefinition<State = unknown> {
+/** State and behaviour that a game or a feature can add. */
+export interface GameBehaviour<State = unknown> {
+  /**
+   * Handles the events in `game-events.ts` and the game's own actions. Its state must be plain
+   * JSON data, and it must be pure, because the engine replays events to rebuild the state.
+   */
+  reducer?: Reducer<State>
+  /** Buttons for each player. */
+  playerActions?: ActionButton<PlayerEventPayload>[]
+  /** Buttons for the whole table. */
+  tableActions?: ActionButton<GameEventPayload>[]
+  /** Returns labels to show beside players' names, such as "Dealer". */
+  tagPlayers?: (context: GameContext<State>) => PlayerTags
+}
+
+/** Behaviour that games can share. Its state is separate from the game's and other features'. */
+export interface GameFeature<State = unknown> extends GameBehaviour<State> {
+  /** Unique within the game. */
+  id: string
+}
+
+/** A feature whose state type is only known to the feature itself. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyGameFeature = GameFeature<any>
+
+export interface GameDefinition<State = unknown> extends GameBehaviour<State> {
   id: string
   name: string
   /** Changing this discards the game's existing save. */
@@ -102,15 +127,8 @@ export interface GameDefinition<State = unknown> {
     max?: number
   }
 
-  /**
-   * Handles the events in `game-events.ts` and the game's own actions. Its state must be plain
-   * JSON data, and it must be pure, because the engine replays events to rebuild the state.
-   */
-  reducer?: Reducer<State>
-  /** Buttons for each player. */
-  playerActions?: ActionButton<PlayerEventPayload>[]
-  /** Buttons for the whole table. */
-  tableActions?: ActionButton<GameEventPayload>[]
+  /** Shared behaviour to add, such as a dealer. */
+  features?: AnyGameFeature[]
 
   /** How many rounds are played. */
   rounds: RoundCount<State>
@@ -122,8 +140,6 @@ export interface GameDefinition<State = unknown> {
   score?: (values: CounterValues, context: GameContext<State>) => number
   /** Which total score wins. Defaults to `"highest"`. */
   winner?: "highest" | "lowest"
-  /** Returns labels to show beside players' names, such as "Dealer". */
-  tagPlayers?: (context: GameContext<State>) => PlayerTags
 }
 
 /** A definition whose state type is only known to the game itself. */

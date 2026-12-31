@@ -1,6 +1,5 @@
+import { firstPlayer } from "@/games/features/first-player.ts"
 import type { GameDefinition, PhaseDefinition } from "@/games/game-definition.types.ts"
-import type { RotatingRoleState } from "@/games/rotating-role.ts"
-import { rotatingRole } from "@/games/rotating-role.ts"
 
 const LAST_ROUND = 4
 
@@ -29,12 +28,12 @@ const finalScoring: PhaseDefinition = {
   ],
 }
 
-export const wingspan: GameDefinition<RotatingRoleState> = {
+export const wingspan: GameDefinition = {
   id: "wingspan",
   name: "Wingspan",
   version: 1,
   players: { min: 1, max: 5 },
-  ...rotatingRole({ tag: "First Player", assignLabel: "Make First Player" }),
+  features: [firstPlayer],
   rounds: LAST_ROUND,
   phases: (round) => round === LAST_ROUND ? [roundGoal, finalScoring] : [roundGoal],
 }

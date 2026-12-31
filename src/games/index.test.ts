@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { createTestContext, createTestPlayers } from "./create-test-context.ts"
-import type { AnyGameDefinition, GameContext, PhaseDefinition } from "./game-definition.types.ts"
+import type { AnyGameDefinition, GameContext, GameBehaviour, PhaseDefinition } from "./game-definition.types.ts"
 import * as gameEvents from "./game-events.ts"
 import { games } from "./index.ts"
 
@@ -10,8 +10,12 @@ const ENDLESS_ROUNDS_CHECKED = 20
 const duplicates = (ids: string[]) =>
   ids.filter((id, index) => ids.indexOf(id) !== index)
 
-const getInitialState = ({ reducer }: AnyGameDefinition): unknown =>
+const getInitialState = ({ reducer }: GameBehaviour): unknown =>
   reducer?.(undefined, { type: "init" })
+
+/** The game itself, followed by its features. */
+const getBehaviours = (definition: AnyGameDefinition): GameBehaviour[] =>
+  [definition, ...(definition.features ?? [])]
 
 function getRoundCount({ rounds }: AnyGameDefinition, context: GameContext) {
   if (rounds === "endless") return ENDLESS_ROUNDS_CHECKED
@@ -90,17 +94,27 @@ describe("game index", () => {
     })
 
     it("has an initial state that is plain JSON data", () => {
-      const state = getInitialState(definition) ?? null
-      expect(JSON.parse(JSON.stringify(state))).toStrictEqual(state)
+      for (const behaviour of getBehaviours(definition)) {
+        const state = getInitialState(behaviour) ?? null
+        expect(JSON.parse(JSON.stringify(state))).toStrictEqual(state)
+      }
     })
 
-    it("has a reducer and unique action types for its buttons", () => {
-      const { playerActions = [], tableActions = [], reducer } = definition
-      const types = [...playerActions, ...tableActions].map(({ action }) => action.type)
+    it("has features with unique ids", () => {
+      const { features = [] } = definition
+      expect(duplicates(features.map((feature) => feature.id))).toEqual([])
+    })
+
+    it("has reducers and unique action types for its buttons", () => {
+      const types = getBehaviours(definition).flatMap((behaviour) => {
+        const { playerActions = [], tableActions = [], reducer } = behaviour
+        const buttons = [...playerActions, ...tableActions]
+        expect(buttons.length > 0 && !reducer).toBe(false)
+        return buttons.map(({ action }) => action.type)
+      })
       const eventTypes = Object.values(gameEvents).map((event) => event.type)
 
       expect(duplicates([...eventTypes, ...types])).toEqual([])
-      expect(types.length > 0 && !reducer).toBe(false)
     })
   })
 })
