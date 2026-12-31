@@ -53,7 +53,7 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 ## Adding a game
 
 1. Create `src/games/definitions/<id>.ts`.
-2. Add its `id`, `name` and `load` function to `src/games/index.ts`.
+2. Add it to the list in `src/games/index.ts`.
 3. Run `yarn test`.
 
 ## Behaviour
@@ -146,12 +146,6 @@ Change `version` whenever saved values may no longer fit, such as when a counter
 ### Pages
 
 `/games/$gameId` and `/games/$gameId/players` serve every game. The home screen builds its buttons from the index.
-
-### Loading
-
-`load` uses a dynamic `import()` so that a definition is only downloaded when its game is opened. `manualChunks` in
-`vite.config.ts` currently puts all app code into one `main` chunk, which defeats this. The engine work needs to
-change that setting.
 
 ## Future work
 

@@ -1,14 +1,5 @@
-import type { GameIndexEntry } from "./game-definition.types.ts"
+import { scorecard } from "./definitions/scorecard.ts"
+import { wizard } from "./definitions/wizard.ts"
+import type { GameDefinition } from "./game-definition.types.ts"
 
-export const games: GameIndexEntry[] = [
-  {
-    id: "wizard",
-    name: "Wizard",
-    load: async () => (await import("./definitions/wizard.ts")).wizard,
-  },
-  {
-    id: "scorecard",
-    name: "Scorecard",
-    load: async () => (await import("./definitions/scorecard.ts")).scorecard,
-  },
-]
+export const games: GameDefinition[] = [wizard, scorecard]

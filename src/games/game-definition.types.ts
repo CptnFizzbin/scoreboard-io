@@ -73,9 +73,3 @@ export interface GameDefinition {
   /** Shows a results screen after each round. Defaults to false. */
   results?: boolean
 }
-
-export interface GameIndexEntry {
-  id: string
-  name: string
-  load: () => Promise<GameDefinition>
-}

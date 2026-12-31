@@ -31,13 +31,9 @@ describe("game index", () => {
     expect(duplicates(games.map((game) => game.id))).toEqual([])
   })
 
-  describe.each(games)("$id", ({ id, name, load }) => {
-    it("matches its definition", async () => {
-      expect(await load()).toMatchObject({ id, name })
-    })
-
-    it("has at least one round, phase and counter", async () => {
-      const playedGames = getGames(await load())
+  describe.each(games)("$id", (definition) => {
+    it("has at least one round, phase and counter", () => {
+      const playedGames = getGames(definition)
 
       expect(playedGames).not.toHaveLength(0)
       for (const rounds of playedGames) {
@@ -51,15 +47,15 @@ describe("game index", () => {
       }
     })
 
-    it("has counter ids that are unique within each round", async () => {
-      for (const phases of getRounds(await load())) {
+    it("has counter ids that are unique within each round", () => {
+      for (const phases of getRounds(definition)) {
         const ids = phases.flatMap(({ counters }) => counters.map((c) => c.id))
         expect(duplicates(ids)).toEqual([])
       }
     })
 
-    it("only shows counters from earlier phases", async () => {
-      for (const phases of getRounds(await load())) {
+    it("only shows counters from earlier phases", () => {
+      for (const phases of getRounds(definition)) {
         const earlierIds: string[] = []
         for (const { counters, show = [] } of phases) {
           expect(show.filter((shownId) => !earlierIds.includes(shownId))).toEqual([])
@@ -68,8 +64,8 @@ describe("game index", () => {
       }
     })
 
-    it("only has steps that are positive whole numbers", async () => {
-      const counters = getRounds(await load()).flat().flatMap((phase) => phase.counters)
+    it("only has steps that are positive whole numbers", () => {
+      const counters = getRounds(definition).flat().flatMap((phase) => phase.counters)
 
       for (const { steps = [1] } of counters) {
         expect(steps).not.toHaveLength(0)
@@ -77,9 +73,7 @@ describe("game index", () => {
       }
     })
 
-    it("can reach every round and phase", async () => {
-      const definition = await load()
-
+    it("can reach every round and phase", () => {
       for (const rounds of getGames(definition)) {
         const phases = rounds.flat()
         const mustEnd = definition.rounds === "endless" ? phases : phases.slice(0, -1)
