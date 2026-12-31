@@ -13,7 +13,7 @@ import {
 } from "@/engine/replay.ts"
 import { goBack, goNext } from "@/engine/saved-game.actions.ts"
 import { canGoBack } from "@/engine/saved-game.reducer.ts"
-import type { AnyGameDefinition, GameNavigation } from "@/games/game-definition.types.ts"
+import type { AnyGameDefinition, GameNavigation } from "@/engine/schema/game-definition.types.ts"
 import { createLeaderboard } from "@/lib/leaderboard.ts"
 
 import type { ActiveGame, Game } from "./game-context.ts"

@@ -1,4 +1,4 @@
-import type { GameDefinition } from "@/games/game-definition.types.ts"
+import type { GameDefinition } from "@/engine/schema/game-definition.types.ts"
 
 export const scorecard: GameDefinition = {
   id: "scorecard",

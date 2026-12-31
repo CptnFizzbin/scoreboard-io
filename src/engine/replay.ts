@@ -1,5 +1,8 @@
 import type { UnknownAction } from "@reduxjs/toolkit"
 
+import type { UUID } from "@/lib/uuid.ts"
+
+import type { Position, RecordedEvent, SavedGame } from "./saved-game.types.ts"
 import type {
   AnyGameDefinition,
   CounterDefinition,
@@ -10,11 +13,8 @@ import type {
   PhaseContext,
   PhaseDefinition,
   Player,
-} from "@/games/game-definition.types.ts"
-import * as gameEvents from "@/games/game-events.ts"
-import type { UUID } from "@/lib/uuid.ts"
-
-import type { Position, RecordedEvent, SavedGame } from "./saved-game.types.ts"
+} from "./schema/game-definition.types.ts"
+import * as gameEvents from "./schema/game-events.ts"
 
 export interface GameView {
   round: number

@@ -1,7 +1,7 @@
 import { createContext, use } from "react"
 
 import type { GameView } from "@/engine/replay.ts"
-import type { AnyGameDefinition, GameNavigation, Player } from "@/games/game-definition.types.ts"
+import type { AnyGameDefinition, GameNavigation, Player } from "@/engine/schema/game-definition.types.ts"
 import type { Leaderboard } from "@/lib/leaderboard.ts"
 
 export interface Game {

@@ -6,8 +6,6 @@ import { createTestPlayers } from "@/games/create-test-context.ts"
 import { scorecard } from "@/games/definitions/scorecard.ts"
 import { wingspan } from "@/games/definitions/wingspan.ts"
 import { wizard } from "@/games/definitions/wizard.ts"
-import type { AnyGameDefinition, GameDefinition, GameEventPayload } from "@/games/game-definition.types.ts"
-import * as gameEvents from "@/games/game-events.ts"
 
 import { discardOtherVersions } from "./game-store.ts"
 import { canAddPlayer, getActivePlayers, getBlockingMessage, replay, wouldChangeState } from "./replay.ts"
@@ -21,6 +19,8 @@ import {
   startNewGame,
 } from "./saved-game.actions.ts"
 import { canGoBack, createSavedGameReducer } from "./saved-game.reducer.ts"
+import type { AnyGameDefinition, GameDefinition, GameEventPayload } from "./schema/game-definition.types.ts"
+import * as gameEvents from "./schema/game-events.ts"
 
 const [alice, bob, carol, dave] = createTestPlayers(4)
 

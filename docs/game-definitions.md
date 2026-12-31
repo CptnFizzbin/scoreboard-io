@@ -6,8 +6,8 @@ definition, so adding a game does not need its own store, routes or components.
 
 | File | Contents |
 | --- | --- |
-| [`src/games/game-definition.types.ts`](../src/games/game-definition.types.ts) | The interfaces, with every field and its default |
-| [`src/games/game-events.ts`](../src/games/game-events.ts) | The events the engine sends to reducers |
+| [`src/engine/schema/game-definition.types.ts`](../src/engine/schema/game-definition.types.ts) | The interfaces, with every field and its default |
+| [`src/engine/schema/game-events.ts`](../src/engine/schema/game-events.ts) | The events the engine sends to reducers |
 | [`src/games/features/`](../src/games/features) | Behaviour that games can share, such as a dealer |
 | [`src/games/index.ts`](../src/games/index.ts) | The index of games |
 | [`src/games/definitions/`](../src/games/definitions) | One file per game |

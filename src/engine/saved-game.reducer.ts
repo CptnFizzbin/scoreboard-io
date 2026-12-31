@@ -1,7 +1,6 @@
 import type { Reducer } from "@reduxjs/toolkit"
 import { createReducer, current } from "@reduxjs/toolkit"
 
-import type { AnyGameDefinition } from "@/games/game-definition.types.ts"
 import type { UUID } from "@/lib/uuid.ts"
 
 import {
@@ -16,6 +15,7 @@ import {
 } from "./replay.ts"
 import * as actions from "./saved-game.actions.ts"
 import type { Position, RecordedEvent, SavedGame } from "./saved-game.types.ts"
+import type { AnyGameDefinition } from "./schema/game-definition.types.ts"
 
 const FIRST_POSITION: Position = { round: 1, step: 0 }
 

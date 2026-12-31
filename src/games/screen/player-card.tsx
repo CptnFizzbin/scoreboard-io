@@ -7,7 +7,7 @@ import { Placement } from "@/components/ui/leaderboard/placement.tsx"
 import { useGameDispatch } from "@/engine/game-store.ts"
 import { getCounterLimits } from "@/engine/replay.ts"
 import { changeCounter } from "@/engine/saved-game.actions.ts"
-import type { CounterDefinition, PhaseDefinition } from "@/games/game-definition.types.ts"
+import type { CounterDefinition, PhaseDefinition } from "@/engine/schema/game-definition.types.ts"
 import type { UUID } from "@/lib/uuid.ts"
 
 import { useActiveGame } from "./game-context.ts"

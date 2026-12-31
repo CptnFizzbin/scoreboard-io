@@ -4,9 +4,8 @@ import type { PersistedState } from "redux-persist"
 import { persistReducer, persistStore } from "redux-persist"
 import storage from "redux-persist/es/storage"
 
-import type { AnyGameDefinition } from "@/games/game-definition.types.ts"
-
 import { createSavedGameReducer } from "./saved-game.reducer.ts"
+import type { AnyGameDefinition } from "./schema/game-definition.types.ts"
 
 function createGameStore(definition: AnyGameDefinition) {
   const persistedReducer = persistReducer(

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import { getBehaviours } from "@/engine/replay.ts"
+import type { AnyGameDefinition, GameContext, GameBehaviour, PhaseDefinition } from "@/engine/schema/game-definition.types.ts"
+import * as gameEvents from "@/engine/schema/game-events.ts"
 
 import { createTestContext, createTestPlayers } from "./create-test-context.ts"
-import type { AnyGameDefinition, GameContext, GameBehaviour, PhaseDefinition } from "./game-definition.types.ts"
-import * as gameEvents from "./game-events.ts"
 import { games } from "./index.ts"
 
 const ENDLESS_ROUNDS_CHECKED = 20

@@ -1,5 +1,6 @@
-import type { Player } from "@/games/game-definition.types.ts"
 import type { UUID } from "@/lib/uuid.ts"
+
+import type { Player } from "./schema/game-definition.types.ts"
 
 export interface Position {
   round: number

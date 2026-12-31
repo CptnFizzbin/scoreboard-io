@@ -1,7 +1,7 @@
 import { createAction, createReducer } from "@reduxjs/toolkit"
 
-import type { GameFeature, Player, PlayerEventPayload } from "@/games/game-definition.types.ts"
-import { playerRemoved, roundStarted } from "@/games/game-events.ts"
+import type { GameFeature, Player, PlayerEventPayload } from "@/engine/schema/game-definition.types.ts"
+import { playerRemoved, roundStarted } from "@/engine/schema/game-events.ts"
 import type { UUID } from "@/lib/uuid.ts"
 
 export interface RotatingRoleState {
