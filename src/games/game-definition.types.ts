@@ -2,7 +2,7 @@
 export type CounterValues = Record<string, number>
 
 export interface GameContext {
-  /** Starts at 1 and counts every round played, across all round definitions. */
+  /** Starts at 1. */
   round: number
   playerCount: number
 }
@@ -43,20 +43,13 @@ export interface PhaseDefinition {
   validate?: (context: PhaseContext) => string | null
 }
 
-export type RoundRepeat =
+export type RoundCount =
   | number
   | "endless"
   | ((context: Pick<GameContext, "playerCount">) => number)
 
-export interface RoundDefinition {
-  /** How many times the round is played. Defaults to 1. */
-  repeat?: RoundRepeat
-  phases: PhaseDefinition[]
-  /** One player's points for the round. Defaults to the sum of their counters. */
-  score?: (values: CounterValues) => number
-  /** Shows the results screen after the last phase. Defaults to false. */
-  results?: boolean
-}
+/** The same phases every round, or a function returning a given round's phases. */
+export type RoundPhases = PhaseDefinition[] | ((round: number) => PhaseDefinition[])
 
 export interface GameDefinition {
   id: string
@@ -72,7 +65,13 @@ export interface GameDefinition {
   dealer?: boolean
   /** Which total score wins. Defaults to `"highest"`. */
   winner?: "highest" | "lowest"
-  rounds: RoundDefinition[]
+  /** How many rounds are played. */
+  rounds: RoundCount
+  phases: RoundPhases
+  /** One player's points for a round. Defaults to the sum of their counters. */
+  score?: (values: CounterValues, round: number) => number
+  /** Shows a results screen after each round. Defaults to false. */
+  results?: boolean
 }
 
 export interface GameIndexEntry {

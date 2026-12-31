@@ -17,9 +17,9 @@ One shared engine will read these definitions, so adding a game will not need it
 
 ```txt
 GameDefinition
-└── rounds: RoundDefinition[]        played in order, each `repeat` times
-    └── phases: PhaseDefinition[]    played in order
-        └── counters: CounterDefinition[]    one of each per player
+├── rounds: RoundCount                   how many rounds are played
+└── phases: RoundPhases                  the phases of each round, played in order
+    └── counters: CounterDefinition[]    one of each per player
 ```
 
 The smallest useful game has one phase per round:
@@ -31,19 +31,21 @@ export const golf: GameDefinition = {
   version: 1,
   players: { min: 1, max: 4 },
   winner: "lowest",
-  rounds: [
+  rounds: 18,
+  phases: [
     {
-      repeat: 18,
-      phases: [
-        {
-          name: "Hole",
-          endLabel: "Next Hole",
-          counters: [{ id: "strokes", label: "Strokes", min: 1, initial: 1 }],
-        },
-      ],
+      name: "Hole",
+      endLabel: "Next Hole",
+      counters: [{ id: "strokes", label: "Strokes", min: 1, initial: 1 }],
     },
   ],
 }
+```
+
+When rounds differ, `phases` is a function of the round number:
+
+```ts
+phases: (round) => round === 1 ? [draft, play] : [play],
 ```
 
 [`wizard.ts`](../src/games/definitions/wizard.ts) uses most of the format.
@@ -75,15 +77,17 @@ export const golf: GameDefinition = {
 
 ### Rounds
 
-- `repeat` is a count, a function of the player count, or `"endless"`. Function results are rounded down.
-- `"endless"` is only allowed on the last round definition.
-- With `results: true`, a results screen follows the last phase, showing round points, totals and a button to continue.
-  Otherwise the next round starts immediately.
+- `rounds` is a number, a function of the player count, or `"endless"`. Function results are rounded down.
+- `phases` is a list used for every round, or a function that takes the round number, starting at 1, and returns that
+  round's phases. The function must always return the same phases for the same round, because going back to a round
+  calls it again.
+- With `results: true`, a results screen follows the last phase of every round, showing round points, totals and a
+  button to continue. Otherwise the next round starts immediately.
 
 ### Scoring
 
-- `score` turns one player's counter values into their points for the round. Without it, the points are the sum of
-  that player's counters.
+- `score` turns one player's counter values into their points for the round. It also receives the round number, for
+  games whose rounds score differently. Without it, the points are the sum of that player's counters.
 - A round counts towards the totals once its last phase has ended. A phase without `endLabel` counts live.
 - Scores are never stored. They are always calculated from the entered values, so correcting an old value corrects
   every total after it.
@@ -107,7 +111,7 @@ export const golf: GameDefinition = {
   players instead of showing the scorecard.
 - An added player has no values for earlier rounds and scores 0 for them, whatever `score` would return.
 - A removed player disappears from the standings and the history.
-- A `repeat` function is recalculated when the player count changes. If the game is already past the new count, it
+- A `rounds` function is recalculated when the player count changes. If the game is already past the new count, it
   ends after the current round.
 
 ### End of the game

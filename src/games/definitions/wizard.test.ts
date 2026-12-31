@@ -4,14 +4,14 @@ import { calcRoundScore } from "@/games/wizard/score/calc-round-score.ts"
 
 import { wizard } from "./wizard.ts"
 
-const [round] = wizard.rounds
-const [, play] = round.phases
+const phases = typeof wizard.phases === "function" ? wizard.phases(1) : wizard.phases
+const [, play] = phases
 
 describe("wizard definition", () => {
   it.each([[0, 0], [3, 3], [1, 4], [4, 1]])(
     "scores a bid of %i with %i tricks like the existing game",
     (bid, tricks) => {
-      expect(round.score?.({ bid, tricks })).toBe(calcRoundScore(bid, tricks))
+      expect(wizard.score?.({ bid, tricks }, 5)).toBe(calcRoundScore(bid, tricks))
     },
   )
 
@@ -24,7 +24,7 @@ describe("wizard definition", () => {
     expect(play.validate?.(context)).toBe(message)
   })
 
-  it.each(round.phases)("summarises the bids during $name", ({ summary }) => {
+  it.each(phases)("summarises the bids during $name", ({ summary }) => {
     const totals: Record<string, number> = { bid: 4, tricks: 2 }
     const context = { round: 5, playerCount: 3, total: (id: string) => totals[id] }
     expect(summary?.(context)).toBe("Bidding 4 for 5")

@@ -5,14 +5,11 @@ export const scorecard: GameDefinition = {
   name: "Scorecard",
   version: 1,
   players: { min: 1 },
-  rounds: [
+  rounds: 1,
+  phases: [
     {
-      phases: [
-        {
-          name: "Scoring",
-          counters: [{ id: "score", label: "Score", entry: true }],
-        },
-      ],
+      name: "Scoring",
+      counters: [{ id: "score", label: "Score", entry: true }],
     },
   ],
 }
