@@ -64,7 +64,8 @@ phases: (round) => round === 1 ? [draft, play] : [play],
 
 1. Create `src/games/<id>/<id>.ts`.
 2. Add it to the list in `src/games/registry.ts`.
-3. Run `yarn test`.
+3. Optionally, put a square cover image in the same folder, import it, and set it as the `cover`.
+4. Run `yarn test`.
 
 ## Behaviour
 
@@ -249,7 +250,9 @@ Change `version` whenever saved values may no longer fit, such as when a counter
 
 ### Pages
 
-`/games/$game` and `/games/$game/players` serve every game. The home screen builds its buttons from the registry.
+`/games/$game` and `/games/$game/players` serve every game. The home screen shows a searchable
+card for each game in the registry, with its `cover` image. A game without a `cover`, or whose image fails to
+load, gets a generic cover.
 Games with a single round do not show a round number.
 
 ## Future work
