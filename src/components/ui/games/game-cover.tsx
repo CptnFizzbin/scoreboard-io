@@ -12,18 +12,7 @@ export const GameCover: FC<GameCoverProps> = ({ src }) => {
   const [hasFailed, setHasFailed] = useState(false)
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        aspectRatio: "1",
-        padding: 1,
-        boxSizing: "border-box",
-        color: "primary.contrastText",
-        background: "linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))",
-      }}
-    >
+    <Box sx={{ aspectRatio: "1", padding: 1, boxSizing: "border-box" }}>
       {src && !hasFailed
         ? (
             <Box
@@ -32,10 +21,25 @@ export const GameCover: FC<GameCoverProps> = ({ src }) => {
               // The card already names the game
               alt=""
               onError={() => setHasFailed(true)}
-              sx={{ width: "100%", height: "100%", objectFit: "contain" }}
+              sx={{ display: "block", width: "100%", height: "100%", objectFit: "contain" }}
             />
           )
-        : <ScoreboardIcon sx={{ fontSize: 96 }} />}
+        : (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                height: "100%",
+                // Matches the rounded corners of the other covers
+                borderRadius: "22%",
+                color: "primary.contrastText",
+                background: "linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-primary-dark))",
+              }}
+            >
+              <ScoreboardIcon sx={{ fontSize: 96 }} />
+            </Box>
+          )}
     </Box>
   )
 }
