@@ -1,6 +1,8 @@
 import { firstPlayer } from "@/engine/features/first-player.ts"
 import type { GameDefinition, PhaseDefinition } from "@/engine/schema/game-definition.types.ts"
 
+import cover from "./wingspan-cover.webp"
+
 const LAST_ROUND = 4
 
 // First place in the last round on the green side of the goal board
@@ -31,7 +33,7 @@ const finalScoring: PhaseDefinition = {
 export const wingspan: GameDefinition = {
   id: "wingspan",
   name: "Wingspan",
-  cover: "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/66/db/52/66db520a-9299-b161-a9ab-37010f59ac3b/Placeholder.mill/400x400Icon.ApSiOS01-75.webp",
+  cover,
   version: 1,
   players: { min: 1, max: 5 },
   features: [firstPlayer],
