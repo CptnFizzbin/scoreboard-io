@@ -35,6 +35,7 @@ const play: PhaseDefinition = {
 export const wizard: GameDefinition = {
   id: "wizard",
   name: "Wizard",
+  cover: "https://www.usgamesinc.com/var/images/product/1000.1000/WZ5_2.webp",
   version: 1,
   players: { min: 3, max: 6 },
   features: [dealer],

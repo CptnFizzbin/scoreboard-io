@@ -119,6 +119,8 @@ export type AnyGameFeature = GameFeature<any>
 export interface GameDefinition<State = unknown> extends GameBehaviour<State> {
   id: string
   name: string
+  /** URL of the cover art on the home screen. Shows a generic cover when omitted. */
+  cover?: string
   /** Changing this discards the game's existing save. */
   version: number
   players: {

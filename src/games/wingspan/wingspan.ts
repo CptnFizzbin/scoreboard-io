@@ -31,6 +31,7 @@ const finalScoring: PhaseDefinition = {
 export const wingspan: GameDefinition = {
   id: "wingspan",
   name: "Wingspan",
+  cover: "https://stonemaiergames.com/wp-content/uploads/2026/04/3d-wingspan-768x915.webp",
   version: 1,
   players: { min: 1, max: 5 },
   features: [firstPlayer],

@@ -249,7 +249,9 @@ Change `version` whenever saved values may no longer fit, such as when a counter
 
 ### Pages
 
-`/games/$game` and `/games/$game/players` serve every game. The home screen builds its buttons from the registry.
+`/games/$game` and `/games/$game/players` serve every game. The home screen shows a searchable
+card for each game in the registry, with the art from its `cover` URL. A game without a `cover`, or whose image fails to
+load, gets a generic cover.
 Games with a single round do not show a round number.
 
 ## Future work
